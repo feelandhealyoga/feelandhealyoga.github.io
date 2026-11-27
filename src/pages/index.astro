@@ -14,9 +14,9 @@ import { ScheduleSection } from "../components/ScheduleSection";
 import { MapSection } from "../components/MapSection";
 import { ContactSection } from "../components/ContactSection";
 import { TrialPopup } from "../components/TrialPopup";
+import { PreferredBatchModal } from "../components/PreferredBatchModal";
 import { PremiumBackground } from "../components/PremiumBackground";
 import { MobileApp } from "../components/MobileApp";
-import { RetreatPopup } from "../components/RetreatPopup";
 import { RetreatBanner } from "../components/RetreatBanner";
 import YogiChatbot from "../components/yogichatbot.jsx";
 import "../index.css";
@@ -268,7 +268,7 @@ import "../index.css";
     </main>
 
     <TrialPopup client:load />
-    <RetreatPopup client:load />
+    <PreferredBatchModal client:load isOpen={false} onClose={() => {}} />
     <YogiChatbot client:load />
   </body>
 </html>

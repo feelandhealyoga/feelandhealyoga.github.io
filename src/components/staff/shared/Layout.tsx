@@ -4,7 +4,7 @@ import { StaffYogi } from '../senior/StaffYogi';
 import {
   LayoutDashboard, Clock, Calendar, FileText, Star, Award,
   Users, ClipboardList, BarChart2, Settings, LogOut, Menu, X,
-  CheckSquare, TrendingUp, Bell
+  CheckSquare, TrendingUp, Bell, Sparkles
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -36,6 +36,7 @@ function getNavItems(role: string): NavItem[] {
     { label: 'Teachers', route: 'admin-teachers', icon: <Users size={18} /> },
     { label: 'Leaves', route: 'admin-leaves', icon: <FileText size={18} /> },
     { label: 'Performance', route: 'admin-performance', icon: <TrendingUp size={18} /> },
+    { label: 'Batch Demand', route: 'admin-demand', icon: <Sparkles size={18} /> },
     { label: 'Reports', route: 'admin-reports', icon: <BarChart2 size={18} /> },
     { label: 'Settings', route: 'admin-settings', icon: <Settings size={18} /> },
   ];

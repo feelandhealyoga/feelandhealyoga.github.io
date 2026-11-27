@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { RetreatPopup } from "./RetreatPopup";
 
 /* ─────────────────────────────────────
    LINKS & EVENTS
@@ -78,6 +77,7 @@ const youtubeIds = ["29PJnLn8xxU","9f8V18vKlbY","NY0STA5U1RQ","jgO2-SUE6Fw","rXB
 
 const BATCHES = [
   { short:"6 AM",    label:"Early Morning", time:"6:00 – 7:00 AM",  days:"Mon – Fri" },
+  { short:"7 AM",    label:"Matchpoint (Sec 5)", time:"7:00 – 8:00 AM", days:"Mon, Wed, Fri" },
   { short:"8 AM",    label:"Morning",       time:"8:00 – 9:00 AM",  days:"Mon – Fri" },
   { short:"7:30 PM", label:"Evening",       time:"7:30 – 8:30 PM",  days:"Mon – Fri" },
 ];
@@ -178,9 +178,6 @@ export const MobileApp = () => {
 
         {/* ── Menu drawer ── */}
         {menu && <MenuSheet onClose={()=>setMenu(false)} setTab={setTab} />}
-
-        {/* ── Retreat first-visit popup ── */}
-        <RetreatPopup />
       </div>
     </>
   );

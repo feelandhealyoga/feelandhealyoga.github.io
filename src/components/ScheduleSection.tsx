@@ -1,735 +1,560 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { cn } from "@/lib/utils";
+import {
+  MEMBERSHIP_PLANS,
+  LOCATIONS,
+  BATCHES,
+  OFFICIAL_REGISTRATION_URL,
+  WHATSAPP_NUMBER,
+  REFERRAL_DISCOUNT_AMOUNT,
+  BRAND_TAGLINE,
+  type MembershipPlan,
+} from "@/lib/membership-data";
+import { PreferredBatchModal } from "./PreferredBatchModal";
+import { MapPin, Calendar, Clock, Check, Sparkles, Gift, ArrowRight, MessageSquare } from "lucide-react";
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   CENTRALISED PRICING CONFIG — single source of truth.
-   Change any value here and every displayed price, saving, total, and CTA
-   across the entire section will update automatically.
-───────────────────────────────────────────────────────────────────────────── */
-const PC = {
-  offline: {
-    individual: {
-      one:   { monthly: 2499 },
-      three: { monthly: 2000, regularTotal: 7500  },  // Save ₹1,500 · 20%
-      six:   { monthly: 1850, regularTotal: 15000 },  // Save ₹3,900
-    },
-    couple: {
-      three: { monthly: 1850, regularTotal: 12000 },  // vs individual 3-month
-      six:   { monthly: 1750, regularTotal: 21000 },
-    },
-    family: {
-      three: { monthly: 1800, regularTotal: null },
-      six:   { monthly: 1700, regularTotal: null },
-    },
-  },
-  online: {
-    individual: {
-      one:   { monthly: 1999 },
-      three: { monthly: 1500, regularTotal: 5997  },  // Save ₹1,497 ≈ ₹1,499
-      six:   { monthly: 1350, regularTotal: 11994 },  // Save ₹2,894 ≈ ₹2,899
-    },
-    couple: {
-      three: { monthly: 1350, regularTotal: 9000  },
-      six:   { monthly: 1250, regularTotal: 15000 },
-    },
-    family: {
-      three: { monthly: 1250, regularTotal: null },
-      six:   { monthly: 1200, regularTotal: null },
-    },
-  },
-} as const;
-
-/* ── derived helpers ── */
-const total  = (monthly: number, months: number) => monthly * months;
-const saveFromTotals = (regularTotal: number, monthly: number, months: number) =>
-  regularTotal - total(monthly, months);
-const savePctFromTotals = (regularTotal: number, monthly: number, months: number) =>
-  Math.round((saveFromTotals(regularTotal, monthly, months) / regularTotal) * 100);
 const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const waLink = (text: string) =>
-  `https://wa.me/919920155875?text=${encodeURIComponent(text)}`;
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
-type Mode   = "offline" | "online";
-type PType  = "individual" | "couple" | "family";
-type FamCount = 3 | 4 | 5;
-
-/* ── analytics helper ── */
-const track = (event: string, params?: Record<string, string>) => {
-  try {
-    (window as any).gtag?.("event", event, { event_category: "pricing", ...params });
-  } catch (_) {
-    // ignore analytics errors
-  }
-};
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   MAIN COMPONENT
-───────────────────────────────────────────────────────────────────────────── */
 export const ScheduleSection = () => {
-  const [mainTab,   setMainTab]   = useState<"group" | "oneone">("group");
-  const sectionRef  = useRef<HTMLElement>(null);
+  const [activeTab, setActiveTab] = useState<"group" | "oneone">("group");
+  const [mode, setMode] = useState<"offline" | "online">("offline");
+  const [duration, setDuration] = useState<"monthly" | "quarterly">("quarterly");
+  const [selectedProgram, setSelectedProgram] = useState<"all" | "general_yoga" | "weight_loss">("all");
+  const [selectedLocation, setSelectedLocation] = useState<string>("all");
+  const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
 
-  const openModal = () => window.dispatchEvent(new CustomEvent("open-yogi-trial"));
+  // Filter plans by mode and selected program
+  const filteredPlans = MEMBERSHIP_PLANS.filter(p => {
+    if (p.mode !== mode) return false;
+    if (selectedProgram !== "all" && p.programId !== selectedProgram) return false;
+    return true;
+  });
+
+  // Filter batches by mode, location, and program
+  const filteredBatches = BATCHES.filter(b => {
+    if (b.mode !== mode) return false;
+    if (selectedLocation !== "all" && b.locationId !== selectedLocation) return false;
+    if (selectedProgram !== "all" && b.programId !== "all" && b.programId !== selectedProgram) return false;
+    return true;
+  });
+
+  const availableLocations = LOCATIONS.filter(l => l.type === mode);
 
   return (
-    <section
-      id="schedule"
-      ref={sectionRef}
-      className="py-24 px-4 section-saffron yogic-pattern"
-    >
-      <div className="max-w-5xl mx-auto">
-
-        {/* ── Section Header ── */}
+    <section id="schedule" className="py-24 px-4 section-saffron yogic-pattern">
+      <div className="max-w-6xl mx-auto">
+        {/* ── Section Header & Brand Tagline ── */}
         <div className="text-center mb-12">
-          <div className="yogic-label mb-3">Class Schedule</div>
+          <div className="yogic-label mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/70">
+            <Sparkles size={13} />
+            Memberships &amp; Class Schedule
+          </div>
           <h2 className="yogic-section-heading section-title-decor mb-3">
-            Find Your Perfect Batch
+            Find Your Perfect Yoga Practice
           </h2>
-          <p className="yogic-section-subheading mt-4">
-            Choose the format that suits your lifestyle — personalised one-on-one sessions or vibrant group classes.
+          <p className="yogic-section-subheading mt-2 max-w-2xl mx-auto whitespace-pre-line text-sm text-[hsl(20,15%,42%)]">
+            {BRAND_TAGLINE}
           </p>
         </div>
 
-        {/* ── Main Tab: Group | 1-on-1 ── */}
+        {/* ── Main Category Switcher: Group Memberships vs 1-on-1 ── */}
         <div className="flex justify-center gap-2 mb-10 flex-wrap">
           {[
-            { id: "group"  as const, label: "👥 Group Classes" },
-            { id: "oneone" as const, label: "🧘 1-on-1"        },
-          ].map((t) => (
+            { id: "group" as const, label: "👥 Group Memberships & Batches" },
+            { id: "oneone" as const, label: "🧘 Personal 1-on-1 Sessions" },
+          ].map(t => (
             <button
               key={t.id}
-              onClick={() => setMainTab(t.id)}
+              onClick={() => setActiveTab(t.id)}
               className={cn(
-                "px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-250 border flex-shrink-0",
-                mainTab === t.id
-                  ? "border-transparent shadow-lg text-white"
-                  : "bg-white/70 border-[hsl(38,25%,82%)] text-[hsl(20,18%,38%)] hover:bg-white"
+                "px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-200 border flex-shrink-0 cursor-pointer",
+                activeTab === t.id
+                  ? "border-transparent shadow-md text-white"
+                  : "bg-white/80 border-[hsl(38,25%,82%)] text-[hsl(20,18%,38%)] hover:bg-white"
               )}
-              style={mainTab === t.id ? {
-                background: "linear-gradient(135deg,hsl(145,38%,35%),hsl(160,40%,44%))",
-                boxShadow: "0 4px 16px hsla(145,38%,35%,0.35)",
-              } : {}}
+              style={
+                activeTab === t.id
+                  ? {
+                      background: "linear-gradient(135deg,hsl(145,38%,35%),hsl(160,40%,44%))",
+                      boxShadow: "0 4px 16px hsla(145,38%,35%,0.35)",
+                    }
+                  : {}
+              }
             >
               {t.label}
             </button>
           ))}
         </div>
 
-        {/* ══════════════════════════════════════════════════════════════
-            ONE-ON-ONE TAB
-        ══════════════════════════════════════════════════════════════ */}
-        {mainTab === "oneone" && <OneOnOneSection />}
+        {activeTab === "group" && (
+          <div>
+            {/* ── Mode Switcher: Offline Studio vs Online Studio ── */}
+            <div className="bg-white/90 p-2 rounded-2xl border border-[hsl(38,25%,86%)] shadow-sm max-w-md mx-auto mb-8 flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("offline");
+                  setSelectedLocation("all");
+                }}
+                className={cn(
+                  "flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all text-center flex items-center justify-center gap-2 cursor-pointer",
+                  mode === "offline"
+                    ? "bg-emerald-800 text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                )}
+              >
+                <MapPin size={15} /> Offline Kharghar Studio
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("online");
+                  setSelectedLocation("all");
+                }}
+                className={cn(
+                  "flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all text-center flex items-center justify-center gap-2 cursor-pointer",
+                  mode === "online"
+                    ? "bg-emerald-800 text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                )}
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
+                Online Live Classes
+              </button>
+            </div>
 
-        {/* ══════════════════════════════════════════════════════════════
-            GROUP TAB — Pricing
-        ══════════════════════════════════════════════════════════════ */}
-        {mainTab === "group" && (
-          <>
-            {/* ── Schedule strips ── */}
-            <GroupScheduleStrips openModal={openModal} />
+            {/* ── Controls Row: Duration (Monthly/Quarterly) & Drop-in Callout ── */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 bg-[hsl(36,50%,98%)] p-4 rounded-2xl border border-[hsl(38,22%,88%)]">
+              {/* Program filter chips */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs font-semibold text-slate-500 mr-1">Program:</span>
+                {[
+                  { id: "all", label: "All Plans" },
+                  { id: "general_yoga", label: "General Yoga" },
+                  { id: "weight_loss", label: "Weight Loss & Fitness" },
+                ].map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => setSelectedProgram(p.id as any)}
+                    className={cn(
+                      "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border cursor-pointer",
+                      selectedProgram === p.id
+                        ? "bg-emerald-800 text-white border-emerald-800 shadow-xs"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    )}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
 
-          </>
+              {/* Monthly vs Quarterly toggle */}
+              <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                <span className="text-xs font-semibold text-slate-500">Duration:</span>
+                <button
+                  type="button"
+                  onClick={() => setDuration("monthly")}
+                  className={cn(
+                    "px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                    duration === "monthly" ? "bg-emerald-100 text-emerald-800" : "text-slate-600 hover:text-slate-900"
+                  )}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDuration("quarterly")}
+                  className={cn(
+                    "px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer",
+                    duration === "quarterly" ? "bg-amber-500 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+                  )}
+                >
+                  ⭐ Quarterly (Save Big)
+                </button>
+              </div>
+            </div>
+
+            {/* ── Membership Pricing Cards Grid ── */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 items-stretch">
+              {filteredPlans.map(plan => {
+                const price = duration === "quarterly" ? plan.quarterlyPrice : plan.monthlyPrice;
+                const savings = duration === "quarterly" ? plan.quarterlySavings : 0;
+                const perMonthInQuarter = Math.round(plan.quarterlyPrice / 3);
+
+                return (
+                  <div
+                    key={plan.id}
+                    className={cn(
+                      "rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative bg-white border",
+                      plan.isPopular
+                        ? "border-emerald-600 shadow-xl ring-2 ring-emerald-500/20"
+                        : "border-[hsl(38,25%,86%)] shadow-sm hover:shadow-md"
+                    )}
+                  >
+                    {plan.isPopular && (
+                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                        <span className="bg-emerald-700 text-white text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full shadow-sm">
+                          Most Popular
+                        </span>
+                      </div>
+                    )}
+
+                    <div>
+                      {/* Frequency Badge & Program */}
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md">
+                          {plan.frequencyLabel}
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-400">
+                          {plan.mode === "offline" ? "📍 In-Studio" : "🌐 Live Online"}
+                        </span>
+                      </div>
+
+                      <h3
+                        className="text-xl font-bold text-slate-900 mb-2"
+                        style={{ fontFamily: "'Playfair Display', serif" }}
+                      >
+                        {plan.name}
+                      </h3>
+
+                      {plan.notes && (
+                        <p className="text-[11px] text-amber-700 font-medium mb-3 bg-amber-50/70 p-2 rounded-lg border border-amber-200/50">
+                          ℹ️ {plan.notes}
+                        </p>
+                      )}
+
+                      {/* Pricing block */}
+                      <div className="my-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                            {fmt(price)}
+                          </span>
+                          <span className="text-xs text-slate-500 font-medium">
+                            / {duration === "quarterly" ? "3 months" : "month"}
+                          </span>
+                        </div>
+
+                        {duration === "quarterly" ? (
+                          <div className="mt-2 text-xs">
+                            <span className="text-slate-600 font-medium">
+                              Effective {fmt(perMonthInQuarter)}/month
+                            </span>{" "}
+                            ·{" "}
+                            <span className="font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+                              Save {fmt(savings)}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="mt-2 text-xs text-slate-500">
+                            Or choose <strong>Quarterly</strong> to save up to {fmt(plan.quarterlySavings)}!
+                          </div>
+                        )}
+
+                        <div className="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+                          <span>Single Drop-in Session:</span>
+                          <span className="font-bold text-slate-800">{fmt(plan.dropInPrice)} / class</span>
+                        </div>
+                      </div>
+
+                      {/* Feature checklist */}
+                      <ul className="space-y-2 mb-6">
+                        {plan.features.map((feat, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-xs text-slate-600">
+                            <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+                              ✓
+                            </span>
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* CTAs: WhatsApp Enquiry & Official Registration */}
+                    <div className="space-y-2 pt-2">
+                      <a
+                        href={waLink(
+                          `Namaste Team Feel & Heal Yoga! 🙏 I am interested in enrolling in the ${plan.name} (${duration.toUpperCase()} plan: ${fmt(price)}). Can you share batch availability and admission details?`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-3 px-4 rounded-full font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-md cursor-pointer"
+                        style={{
+                          background: "linear-gradient(135deg,hsl(145,45%,34%),hsl(160,42%,44%))",
+                        }}
+                      >
+                        <MessageSquare size={15} /> Enquire on WhatsApp
+                      </a>
+
+                      <a
+                        href={OFFICIAL_REGISTRATION_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 px-4 rounded-full font-semibold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        Official Registration Form <ArrowRight size={13} />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* ── Referral Discount Callout ── */}
+            <div className="mb-12 rounded-3xl p-6 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                  <Gift size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-base text-amber-950">
+                    Referral Benefit: Save an Extra {fmt(REFERRAL_DISCOUNT_AMOUNT)}!
+                  </h4>
+                  <p className="text-xs text-amber-800 leading-relaxed mt-0.5">
+                    Joining through a friend or current member? Provide your referrer's name or code during enquiry. Discount applied upon admin verification.
+                  </p>
+                </div>
+              </div>
+              <a
+                href={waLink(
+                  `Hi Team Feel & Heal Yoga! 🙏 I have a referral code/name and would like to claim the ₹500 referral discount on membership.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-shrink-0 px-5 py-2.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-sm"
+              >
+                Claim Referral Discount
+              </a>
+            </div>
+
+            {/* ── Active Batches & Locations Section ── */}
+            <div className="mb-12">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <h3
+                    className="text-2xl font-bold text-slate-900"
+                    style={{ fontFamily: "'Playfair Display', serif" }}
+                  >
+                    Active Batch Schedules
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                    Select your preferred schedule or request custom timings if none fit your routine.
+                  </p>
+                </div>
+
+                {/* Location Filter */}
+                {mode === "offline" && (
+                  <div className="flex gap-2 flex-wrap">
+                    <button
+                      onClick={() => setSelectedLocation("all")}
+                      className={cn(
+                        "px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer",
+                        selectedLocation === "all"
+                          ? "bg-emerald-800 text-white border-emerald-800"
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                      )}
+                    >
+                      All Locations
+                    </button>
+                    {availableLocations.map(loc => (
+                      <button
+                        key={loc.id}
+                        onClick={() => setSelectedLocation(loc.id)}
+                        className={cn(
+                          "px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer",
+                          selectedLocation === loc.id
+                            ? "bg-emerald-800 text-white border-emerald-800"
+                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                        )}
+                      >
+                        {loc.shortName}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Batches Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredBatches.map(batch => (
+                  <div
+                    key={batch.id}
+                    className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
+                          {batch.frequency === "3_days" ? "3 Days / Wk" : "5 Days / Wk"}
+                        </span>
+                        {batch.badge && (
+                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/50">
+                            {batch.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className="font-bold text-slate-900 text-base mb-1">{batch.name}</h4>
+                      <div className="space-y-1.5 text-xs text-slate-600 my-3">
+                        <div className="flex items-center gap-2">
+                          <Clock size={14} className="text-emerald-700" />
+                          <span className="font-semibold text-slate-800">{batch.timing}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Calendar size={14} className="text-slate-400" />
+                          <span>{batch.days}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin size={14} className="text-slate-400" />
+                          <span className="truncate">{batch.locationName}</span>
+                        </div>
+                      </div>
+
+                      <div className="text-xs pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <span className="text-slate-500">Plan Rate:</span>
+                        <span className="font-bold text-emerald-800">
+                          {fmt(batch.monthlyPrice)}/mo · {fmt(batch.quarterlyPrice)}/qtr
+                        </span>
+                      </div>
+                    </div>
+
+                    <a
+                      href={waLink(
+                        `Namaste! 🙏 I am interested in joining the ${batch.name} (${batch.timing}, ${batch.days}) at ${batch.locationName}. Please share slot availability.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 w-full py-2 px-3 rounded-xl text-center text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-all cursor-pointer block"
+                    >
+                      Book This Batch →
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── Request Preferred Batch Banner ── */}
+            <div className="rounded-3xl p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="max-w-xl">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-900/60 mb-2">
+                  <Sparkles size={13} /> Cannot find a suitable batch?
+                </div>
+                <h3
+                  className="text-2xl sm:text-3xl font-extrabold text-white mb-2"
+                  style={{ fontFamily: "'Playfair Display', serif" }}
+                >
+                  Request Your Preferred Batch
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  We collect community timing preferences to launch new batches in Kharghar and Online based on demand. Share your schedule and our team will get in touch!
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsBatchModalOpen(true)}
+                className="flex-shrink-0 px-8 py-3.5 rounded-full font-bold text-sm bg-amber-400 text-slate-950 hover:bg-amber-300 transition-all shadow-lg active:scale-95 cursor-pointer"
+              >
+                🌿 Request Preferred Batch
+              </button>
+            </div>
+          </div>
         )}
+
+        {/* ── 1-on-1 Sessions Tab ── */}
+        {activeTab === "oneone" && <OneOnOneSection />}
       </div>
+
+      {/* Preferred Batch Request Modal */}
+      <PreferredBatchModal
+        isOpen={isBatchModalOpen}
+        onClose={() => setIsBatchModalOpen(false)}
+        initialMode={mode}
+      />
     </section>
   );
 };
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   GROUP SCHEDULE STRIPS
-───────────────────────────────────────────────────────────────────────────── */
-const GROUP_SLOTS = [
-  { time: "6:00 – 7:00 AM",  days: "Mon – Fri", womenOnly: false },
-  { time: "8:00 – 9:00 AM",  days: "Mon – Fri", womenOnly: false },
-  { time: "7:30 – 8:30 PM",  days: "Mon – Fri", womenOnly: false },
-];
-
-const GroupScheduleStrips = ({ openModal }: { openModal: () => void }) => (
-  <div>
-    <p className="text-center text-sm text-[hsl(20,15%,44%)] italic mb-6">
-      Group sessions available Online &amp; Offline in Kharghar. Suitable for all levels.
-    </p>
-    <div className="flex items-center gap-3 mb-3 flex-wrap">
-      <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full" style={{ background: "hsl(38,70%,93%)", color: "hsl(30,50%,38%)" }}>🌅 Adults</span>
-      <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full" style={{ background: "hsl(340,60%,94%)", color: "hsl(340,50%,42%)" }}>👩 Women's Only (10–11 AM)</span>
-    </div>
-    <div className="space-y-3">
-      {GROUP_SLOTS.map((slot, i) => (
-        <div key={i}
-          className="bg-[hsl(36,50%,99%)] border rounded-2xl px-5 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-250"
-          style={{ borderColor: "hsl(38,25%,90%)" }}
-        >
-          <div className="flex items-center gap-4">
-            <div className="text-center px-4 py-2.5 rounded-xl flex-shrink-0" style={{ background: "linear-gradient(135deg,hsl(38,90%,52%),hsl(30,85%,48%))", minWidth: 110 }}>
-              <p className="text-white font-bold text-xs leading-tight">{slot.time}</p>
-            </div>
-            <div>
-              <p className="font-bold text-[hsl(20,20%,18%)] text-sm mb-1">{slot.days}</p>
-              <div className="flex gap-2">
-                <span className="inline-flex items-center gap-1 text-xs text-[hsl(145,38%,40%)] font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[hsl(145,38%,45%)] inline-block" />Online
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs text-[hsl(200,60%,40%)] font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[hsl(200,60%,45%)] inline-block" />Offline
-                </span>
-              </div>
-            </div>
-          </div>
-          <button onClick={openModal}
-            className="w-full sm:w-auto flex-shrink-0 text-center text-sm font-bold px-6 py-2.5 rounded-full border-0 cursor-pointer transition-all duration-200 hover:opacity-90 hover:-translate-y-0.5 text-white"
-            style={{ background: "linear-gradient(135deg,hsl(145,38%,35%),hsl(160,40%,44%))", boxShadow: "0 4px 12px hsla(145,38%,35%,0.3)" }}
-          >
-            📅 Book This Slot
-          </button>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   INDIVIDUAL PRICING CARDS
-───────────────────────────────────────────────────────────────────────────── */
-const IndividualCards = ({
-  mode, highlight, setHighlight, openModal
-}: {
-  mode: Mode;
-  highlight: "one" | "three" | "six";
-  setHighlight: (v: "one" | "three" | "six") => void;
-  openModal: () => void;
-}) => {
-  const p = PC[mode].individual;
-  const waSuffix = mode === "offline" ? "Offline" : "Online";
-
-  const cards = [
-    {
-      key: "one" as const,
-      label: "Flexible Start",
-      months: 1,
-      monthly: p.one.monthly,
-      regularTotal: null as number | null,
-      badge: null as string | null,
-      description: "Try yoga for a month with complete flexibility.",
-      cta: "Start for 1 Month",
-      featured: false,
-    },
-    {
-      key: "three" as const,
-      label: "Most Popular",
-      months: 3,
-      monthly: p.three.monthly,
-      regularTotal: p.three.regularTotal,
-      badge: "⭐ MOST POPULAR",
-      description: "Give your body enough time to build a real routine.",
-      subtext: "3 months gives you time to learn, stay consistent and experience meaningful progress.",
-      cta: "Start My 3-Month Journey",
-      featured: true,
-    },
-    {
-      key: "six" as const,
-      label: "Best for Long-Term Practice",
-      months: 6,
-      monthly: p.six.monthly,
-      regularTotal: p.six.regularTotal,
-      badge: null,
-      description: "The deepest commitment to your long-term wellness.",
-      cta: "Commit for 6 Months",
-      featured: false,
-    },
-  ];
-
-  // Reorder for mobile: 3-month first
-  const mobileOrder = ["three", "one", "six"];
-
-  // 3-month saves (monthly rate difference)
-  const threeMonthSave = p.one.monthly - p.three.monthly;
-
-  return (
-    <>
-      {/* Comparison hint */}
-      <div className="mb-5 text-center text-xs text-[hsl(20,14%,52%)]">
-        <span className="font-semibold text-[hsl(145,38%,38%)]">
-          Save {fmt(threeMonthSave)}/month
-        </span>{" "}
-        by choosing 3 months instead of 1 month
-      </div>
-
-      {/* Desktop: 3-col grid, mobile: single col ordered 3→1→6 */}
-      <div className="hidden md:grid md:grid-cols-3 gap-5 items-end">
-        {cards.map((card) => (
-          <IndCard key={card.key} card={card} highlight={highlight} setHighlight={setHighlight} mode={mode} openModal={openModal} />
-        ))}
-      </div>
-      <div className="md:hidden flex flex-col gap-4">
-        {mobileOrder.map((key) => {
-          const card = cards.find(c => c.key === key)!;
-          return <IndCard key={card.key} card={card} highlight={highlight} setHighlight={setHighlight} mode={mode} openModal={openModal} />;
-        })}
-      </div>
-    </>
-  );
-};
-
-const IndCard = ({
-  card, highlight, setHighlight, mode, openModal
-}: {
-  card: any;
-  highlight: string;
-  setHighlight: (v: any) => void;
-  mode: Mode;
-  openModal: () => void;
-}) => {
-  const isFeatured = card.featured;
-  const isActive = highlight === card.key;
-  const savings = card.regularTotal ? saveFromTotals(card.regularTotal, card.monthly, card.months) : 0;
-  const pct     = card.regularTotal ? savePctFromTotals(card.regularTotal, card.monthly, card.months) : 0;
-  const waSuffix = mode === "offline" ? "Offline" : "Online";
-
-  return (
-    <div
-      onClick={() => { setHighlight(card.key); track(`plan_${card.key}_selected`, { mode }); }}
-      className={cn(
-        "relative rounded-2xl flex flex-col cursor-pointer transition-all duration-300",
-        isFeatured
-          ? "pt-6 pb-0 px-0 shadow-2xl ring-2 ring-[hsl(145,38%,52%)] scale-[1.06] md:scale-[1.07]"
-          : "pb-0 shadow-md ring-1 ring-[hsl(38,22%,88%)]",
-        isActive && !isFeatured && "ring-[hsl(145,38%,52%)] ring-2"
-      )}
-      style={{
-        background: isFeatured
-          ? "linear-gradient(160deg,hsl(145,22%,98%),hsl(40,30%,99%))"
-          : "hsl(36,50%,99%)",
-      }}
-    >
-      {/* Most Popular badge */}
-      {card.badge && (
-        <div className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap z-10">
-          <span className="text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full text-white"
-            style={{ background: "linear-gradient(135deg,hsl(38,88%,50%),hsl(28,85%,44%))", boxShadow: "0 3px 12px hsla(38,88%,50%,0.5)" }}>
-            {card.badge}
-          </span>
-        </div>
-      )}
-
-      <div className={cn("p-6 flex flex-col gap-3 flex-1", isFeatured && "pt-4")}>
-        {/* Label row */}
-        <div className="flex items-start justify-between gap-2">
-          <span className={cn(
-            "text-[10px] font-bold uppercase tracking-widest",
-            isFeatured ? "text-[hsl(145,44%,34%)]" : "text-[hsl(20,14%,50%)]"
-          )}>
-            {card.label}
-          </span>
-          {isFeatured && (
-            <span className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full"
-              style={{ background: "hsl(145,30%,92%)", color: "hsl(145,44%,34%)" }}>
-              Recommended
-            </span>
-          )}
-        </div>
-
-        {/* Price */}
-        <div>
-          <div className="flex items-end gap-1">
-            <span className={cn("font-black leading-none",
-              isFeatured ? "text-4xl text-[hsl(20,20%,12%)]" : "text-3xl text-[hsl(20,20%,18%)]")}>
-              {fmt(card.monthly)}
-            </span>
-            <span className="text-xs text-[hsl(20,12%,52%)] mb-1.5 font-medium">/month</span>
-          </div>
-          <p className="text-xs text-[hsl(20,12%,52%)] mt-1">
-            Total: <span className="font-semibold text-[hsl(20,18%,30%)]">{fmt(total(card.monthly, card.months))}</span>
-            {" "}for {card.months} month{card.months > 1 ? "s" : ""}
-          </p>
-          {card.regularTotal && (
-            <p className="text-xs mt-0.5">
-              <span className="line-through text-[hsl(20,12%,62%)]">{fmt(card.regularTotal)}</span>
-              {" "}
-              <span className="font-bold text-[hsl(145,44%,38%)]">
-                Save {fmt(savings)} ({pct}% off)
-              </span>
-            </p>
-          )}
-        </div>
-
-        {/* Description */}
-        <p className={cn("text-sm leading-relaxed", isFeatured ? "text-[hsl(20,18%,28%)] font-medium" : "text-[hsl(20,14%,44%)]")}>
-          {card.description}
-        </p>
-        {card.subtext && (
-          <p className="text-xs text-[hsl(20,12%,54%)] italic leading-relaxed">{card.subtext}</p>
-        )}
-      </div>
-
-      {/* CTA */}
-      <div className={cn("px-6 pb-6", isFeatured && "px-6 pb-6")}>
-        <a
-          href={waLink(`Hi Team Feel & Heal Yoga! 🙏 I'd like to enroll in the ${card.months}-Month ${waSuffix} plan (${fmt(card.monthly)}/month, Total: ${fmt(total(card.monthly, card.months))}). Can you help me get started?`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => { track(`cta_${card.key}_clicked`, { mode }); }}
-          className={cn(
-            "block w-full text-center text-sm font-bold py-3 rounded-xl no-underline transition-all hover:opacity-90 hover:-translate-y-0.5",
-            isFeatured ? "text-white" : "border text-[hsl(145,38%,38%)] hover:bg-[hsl(145,20%,95%)]"
-          )}
-          style={isFeatured ? {
-            background: "linear-gradient(135deg,hsl(145,44%,34%),hsl(160,42%,44%))",
-            boxShadow: "0 4px 18px hsla(145,44%,34%,0.38)",
-          } : {
-            borderColor: "hsl(145,28%,76%)",
-            background: "transparent",
-          }}
-        >
-          {card.cta}
-        </a>
-      </div>
-
-      {/* Top accent bar for featured */}
-      {isFeatured && (
-        <div className="absolute top-0 left-0 right-0 h-1 rounded-t-2xl"
-          style={{ background: "linear-gradient(90deg,hsl(145,44%,38%),hsl(160,42%,52%))" }} />
-      )}
-    </div>
-  );
-};
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   COUPLE PRICING CARDS
-───────────────────────────────────────────────────────────────────────────── */
-const CoupleCards = ({ mode, openModal }: { mode: Mode; openModal: () => void }) => {
-  const p = PC[mode].couple;
-  const waSuffix = mode === "offline" ? "Offline" : "Online";
-  const individualRef = PC[mode].individual;
-
-  return (
-    <div>
-      <div className="text-center mb-6 p-4 rounded-2xl" style={{ background: "hsl(145,22%,95%)" }}>
-        <p className="text-sm font-bold text-[hsl(145,38%,30%)] mb-1">💕 Better Together</p>
-        <p className="text-xs text-[hsl(20,14%,48%)] leading-relaxed max-w-sm mx-auto">
-          Join with your partner and save more while keeping each other consistent.
-        </p>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-5 max-w-2xl mx-auto">
-        {([
-          { months: 3 as const, label: "⭐ Recommended — 3 Months", featured: true, data: p.three, indRef: individualRef.three },
-          { months: 6 as const, label: "Best for Long-Term Practice — 6 Months", featured: false, data: p.six, indRef: individualRef.six },
-        ]).map(({ months, label, featured, data, indRef }) => {
-          const coupleTotal = total(data.monthly, months) * 2;
-          const perPersonSave = (indRef.monthly - data.monthly) * months;
-
-          return (
-            <div key={months}
-              className={cn(
-                "rounded-2xl p-6 flex flex-col gap-4 transition-all",
-                featured
-                  ? "shadow-xl ring-2 ring-[hsl(145,38%,52%)]"
-                  : "shadow-md ring-1 ring-[hsl(38,22%,88%)]"
-              )}
-              style={{ background: featured ? "hsl(145,22%,98%)" : "hsl(36,50%,99%)" }}
-            >
-              {featured && (
-                <div className="text-center">
-                  <span className="text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full text-white"
-                    style={{ background: "linear-gradient(135deg,hsl(38,88%,50%),hsl(28,85%,44%))" }}>
-                    ⭐ RECOMMENDED
-                  </span>
-                </div>
-              )}
-              <p className="text-xs font-bold uppercase tracking-wide text-[hsl(20,14%,44%)]">{label}</p>
-              <div>
-                <div className="flex items-end gap-1">
-                  <span className="text-3xl font-black text-[hsl(20,20%,14%)]">{fmt(data.monthly)}</span>
-                  <span className="text-xs text-[hsl(20,12%,52%)] mb-1.5">/person/month</span>
-                </div>
-                <p className="text-xs text-[hsl(20,12%,52%)] mt-1">
-                  {fmt(total(data.monthly, months))} per person · <span className="font-bold text-[hsl(20,18%,22%)]">Couple total: {fmt(coupleTotal)}</span>
-                </p>
-                {perPersonSave > 0 && (
-                  <p className="text-xs mt-0.5 font-semibold text-[hsl(145,44%,38%)]">
-                    Save {fmt(perPersonSave)} per person vs individual plan ✓
-                  </p>
-                )}
-              </div>
-              <div className="text-[10px] font-bold uppercase tracking-wide text-[hsl(38,68%,40%)] flex items-center gap-1.5">
-                <span>✦ Extra Couple Savings</span>
-              </div>
-              <a
-                href={waLink(`Hi Team Feel & Heal Yoga! 🙏 We're a couple interested in the ${months}-Month ${waSuffix} Couple plan (${fmt(data.monthly)}/person/month, Total: ${fmt(coupleTotal)} for both). Can you help us get started?`)}
-                target="_blank" rel="noopener noreferrer"
-                onClick={() => track("couple_cta_clicked", { mode, months: String(months) })}
-                className={cn(
-                  "block text-center text-sm font-bold py-3 rounded-xl no-underline transition-all hover:opacity-90",
-                  featured ? "text-white" : "text-[hsl(145,38%,38%)] border border-[hsl(145,28%,76%)]"
-                )}
-                style={featured ? { background: "linear-gradient(135deg,hsl(145,44%,34%),hsl(160,42%,44%))", boxShadow: "0 4px 16px hsla(145,44%,34%,0.35)" } : {}}
-              >
-                {featured ? "Start Our 3-Month Journey 💕" : "Commit for 6 Months"}
-              </a>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   FAMILY PRICING CARDS
-───────────────────────────────────────────────────────────────────────────── */
-const FamilyCards = ({ mode, famCount, openModal }: { mode: Mode; famCount: FamCount; openModal: () => void }) => {
-  const p = PC[mode].family;
-  const waSuffix = mode === "offline" ? "Offline" : "Online";
-
-  return (
-    <div>
-      <div className="text-center mb-6 p-4 rounded-2xl" style={{ background: "hsl(38,65%,95%)" }}>
-        <p className="text-sm font-bold text-[hsl(38,60%,30%)] mb-1">🏡 Family Wellness Plan</p>
-        <p className="text-xs text-[hsl(20,14%,48%)] leading-relaxed max-w-sm mx-auto">
-          Practice together, stay accountable together and make wellness part of your family's routine.
-        </p>
-        <p className="text-[10px] text-[hsl(20,12%,56%)] mt-2">Price shown per person · Total calculated for {famCount} members</p>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-5 max-w-2xl mx-auto">
-        {([
-          { months: 3 as const, label: "⭐ Recommended — 3 Months", featured: true, data: p.three },
-          { months: 6 as const, label: "Best for Long-Term Practice — 6 Months", featured: false, data: p.six },
-        ]).map(({ months, label, featured, data }) => {
-          const famTotal = total(data.monthly, months) * famCount;
-
-          return (
-            <div key={months}
-              className={cn(
-                "rounded-2xl p-6 flex flex-col gap-4 transition-all",
-                featured
-                  ? "shadow-xl ring-2 ring-[hsl(145,38%,52%)]"
-                  : "shadow-md ring-1 ring-[hsl(38,22%,88%)]"
-              )}
-              style={{ background: featured ? "hsl(145,22%,98%)" : "hsl(36,50%,99%)" }}
-            >
-              {featured && (
-                <div className="text-center">
-                  <span className="text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full text-white"
-                    style={{ background: "linear-gradient(135deg,hsl(38,88%,50%),hsl(28,85%,44%))" }}>
-                    ⭐ RECOMMENDED
-                  </span>
-                </div>
-              )}
-              <p className="text-xs font-bold uppercase tracking-wide text-[hsl(20,14%,44%)]">{label}</p>
-              <div>
-                <div className="flex items-end gap-1">
-                  <span className="text-3xl font-black text-[hsl(20,20%,14%)]">{fmt(data.monthly)}</span>
-                  <span className="text-xs text-[hsl(20,12%,52%)] mb-1.5">/person/month</span>
-                </div>
-                <p className="text-xs text-[hsl(20,12%,52%)] mt-1">
-                  {fmt(total(data.monthly, months))} per person ·{" "}
-                  <span className="font-bold text-[hsl(20,18%,22%)]">
-                    Family total ({famCount}{famCount===5 ? "+" : ""}): {fmt(famTotal)}
-                  </span>
-                </p>
-              </div>
-              <a
-                href={waLink(`Hi Team Feel & Heal Yoga! 🙏 We're a family of ${famCount} interested in the ${months}-Month ${waSuffix} Family plan (${fmt(data.monthly)}/person/month, Total: ${fmt(famTotal)} for ${famCount} members). Can you help us?`)}
-                target="_blank" rel="noopener noreferrer"
-                onClick={() => track("family_cta_clicked", { mode, months: String(months), fam: String(famCount) })}
-                className={cn(
-                  "block text-center text-sm font-bold py-3 rounded-xl no-underline transition-all hover:opacity-90",
-                  featured ? "text-white" : "text-[hsl(145,38%,38%)] border border-[hsl(145,28%,76%)]"
-                )}
-                style={featured ? { background: "linear-gradient(135deg,hsl(145,44%,34%),hsl(160,42%,44%))", boxShadow: "0 4px 16px hsla(145,44%,34%,0.35)" } : {}}
-              >
-                {featured ? "Start Our Family Plan 🏡" : "Commit for 6 Months"}
-              </a>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   RECOMMENDATION BOX
-───────────────────────────────────────────────────────────────────────────── */
-const RecommendationBox = ({ mode, ptype, onSelect }: { mode: Mode; ptype: PType; onSelect: () => void }) => {
-  const monthly = ptype === "individual"
-    ? PC[mode].individual.three.monthly
-    : ptype === "couple"
-      ? PC[mode].couple.three.monthly
-      : PC[mode].family.three.monthly;
-
-  return (
-    <div className="mb-8 rounded-2xl p-5 border flex flex-col sm:flex-row items-start sm:items-center gap-4"
-      style={{ background: "hsl(145,20%,97%)", borderColor: "hsl(145,28%,84%)" }}>
-      <div className="flex-1">
-        <p className="font-bold text-sm text-[hsl(145,44%,28%)] mb-1">🌿 Not sure which plan to choose?</p>
-        <p className="text-xs text-[hsl(20,14%,44%)] leading-relaxed">
-          <strong>Start with 3 Months.</strong> One month can be useful for trying the classes, while six months requires a bigger commitment. Three months provides a practical middle ground between{" "}
-          <span className="font-semibold text-[hsl(145,38%,36%)]">flexibility, savings and consistency.</span>
-        </p>
-      </div>
-      <button
-        onClick={() => { onSelect(); track("recommendation_box_clicked", { mode }); }}
-        className="flex-shrink-0 text-sm font-bold px-5 py-2.5 rounded-full text-white transition-all hover:opacity-90 hover:-translate-y-0.5 whitespace-nowrap"
-        style={{ background: "linear-gradient(135deg,hsl(145,44%,34%),hsl(160,42%,44%))", boxShadow: "0 4px 14px hsla(145,44%,34%,0.30)" }}
-      >
-        Choose 3 Months →
-      </button>
-    </div>
-  );
-};
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   WHY 3 MONTHS
-───────────────────────────────────────────────────────────────────────────── */
-const WhyThreeMonths = () => (
-  <div className="mt-10 rounded-2xl p-6"
-    style={{ background: "linear-gradient(135deg,hsl(145,22%,96%),hsl(40,30%,98%))", border: "1px solid hsl(145,24%,88%)" }}>
-    <p className="font-bold text-sm text-[hsl(145,44%,28%)] mb-4">🌿 Why we recommend 3 months</p>
-    <div className="grid sm:grid-cols-2 gap-2 mb-4">
-      {[
-        "Enough time to build a consistent yoga routine",
-        "More economical than paying month-to-month",
-        "Less commitment than a 6-month membership",
-        "Better suited for tracking visible progress",
-        "Helps turn practice into a sustainable habit",
-      ].map((item, i) => (
-        <div key={i} className="flex items-start gap-2 text-xs text-[hsl(20,14%,40%)]">
-          <span className="text-[hsl(145,44%,40%)] font-bold flex-shrink-0 mt-0.5">✓</span>
-          <span>{item}</span>
-        </div>
-      ))}
-    </div>
-    <p className="text-xs text-center italic text-[hsl(20,12%,50%)]">
-      Start small enough to feel comfortable. Stay long enough to see progress.
-    </p>
-  </div>
-);
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   FREE TRIAL CTA
-───────────────────────────────────────────────────────────────────────────── */
-const FreeTrial = ({ openModal }: { openModal: () => void }) => (
-  <div className="mt-10 rounded-2xl p-7 text-center"
-    style={{ background: "linear-gradient(135deg,hsl(145,38%,30%),hsl(160,42%,40%))" }}>
-    <p className="text-xs tracking-widest uppercase text-white/60 mb-2 font-bold">Still unsure?</p>
-    <h4 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'Playfair Display',serif" }}>
-      Experience Feel &amp; Heal Yoga First
-    </h4>
-    <p className="text-sm text-white/70 mb-5 leading-relaxed">
-      No pressure. Experience the class and then choose the plan that works for you.
-    </p>
-    <button
-      onClick={() => { openModal(); track("free_trial_clicked"); }}
-      className="inline-flex items-center gap-2 text-sm font-black px-8 py-3.5 rounded-full transition-all hover:opacity-90 hover:-translate-y-0.5 text-[hsl(20,20%,12%)]"
-      style={{
-        background: "linear-gradient(135deg,hsl(38,90%,54%),hsl(30,86%,48%))",
-        boxShadow: "0 5px 22px hsla(38,90%,52%,0.55)",
-      }}
-    >
-      🌿 Book a FREE Trial Class
-    </button>
-    <p className="text-[11px] text-white/45 mt-3">No commitment · No payment required</p>
-  </div>
-);
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   STICKY MOBILE BOTTOM BAR
-───────────────────────────────────────────────────────────────────────────── */
-const StickyBar = ({
-  visible, mode, price, ptype, openModal
-}: {
-  visible: boolean; mode: Mode; price: number; ptype: PType; openModal: () => void;
-}) => {
-  const label = ptype === "family" ? "Family Plan" : ptype === "couple" ? "Couple Plan" : "3 Months";
-
-  return (
-    <div
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 transition-all duration-300"
-      style={{
-        transform: visible ? "translateY(0)" : "translateY(100%)",
-        paddingBottom: "env(safe-area-inset-bottom)",
-        background: "linear-gradient(135deg,hsl(145,38%,28%),hsl(160,42%,38%))",
-        boxShadow: "0 -4px 24px rgba(0,0,0,0.22)",
-      }}
-    >
-      <div className="flex items-center justify-between px-4 py-3 gap-3">
-        <div>
-          <p className="text-[10px] text-white/60 uppercase tracking-wide font-bold">{label}</p>
-          <p className="text-white font-black text-base leading-tight">
-            {fmt(price)}<span className="text-white/60 text-xs font-medium">/month</span>
-          </p>
-        </div>
-        <button
-          onClick={() => { track("sticky_cta_clicked", { mode }); openModal(); }}
-          className="text-sm font-black px-5 py-2.5 rounded-full transition-all active:scale-95 text-[hsl(20,20%,12%)]"
-          style={{ background: "linear-gradient(135deg,hsl(38,90%,54%),hsl(30,86%,48%))", boxShadow: "0 3px 14px hsla(38,90%,52%,0.45)" }}
-        >
-          Get Started →
-        </button>
-      </div>
-    </div>
-  );
-};
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   ONE-ON-ONE SECTION
-───────────────────────────────────────────────────────────────────────────── */
+/* ── 1-on-1 Section ── */
 const ONE_ON_ONE_PROGRAMS = [
   {
-    icon: "🤰", title: "Pregnancy Yoga", subtitle: "Pre & Post Natal",
-    desc: "Gentle, safe yoga tailored for expectant and new mothers. Focuses on breathing, pelvic strength, and stress relief through every trimester.",
-    tag: "Special Program", tagColor: "hsl(340,45%,55%)",
-    waMsg: "Hi Team Feel & Heal Yoga! 🙏 I'm interested in Pregnancy Yoga. Can you share more details?",
+    icon: "🤰",
+    title: "Pregnancy Yoga",
+    subtitle: "Pre & Post Natal Care",
+    desc: "Gentle, safe yoga tailored for expectant and new mothers. Focuses on breathing, pelvic strength, and emotional calm through every trimester.",
+    tag: "Special Program",
+    tagColor: "hsl(340,45%,55%)",
   },
   {
-    icon: "🔥", title: "Weight Loss Yoga", subtitle: "Fat Burn & Body Toning",
-    desc: "Dynamic yoga sequences combined with breathing techniques designed to burn fat, tone the body, and build a healthy metabolism.",
-    tag: "Weight Management", tagColor: "hsl(25,80%,48%)",
-    waMsg: "Hi Team Feel & Heal Yoga! 🙏 I'm interested in Weight Loss Yoga. Can you share more details?",
+    icon: "🔥",
+    title: "Weight Loss & Metabolism",
+    subtitle: "Fat Burn & Body Toning",
+    desc: "Dynamic yoga flows combined with bodyweight functional training and personalized nutrition guidance to sustainably shed weight.",
+    tag: "Weight Management",
+    tagColor: "hsl(25,80%,48%)",
   },
   {
-    icon: "🌿", title: "Therapy Yoga", subtitle: "Any Health Concern",
-    desc: "Personalised therapeutic yoga for PCOD, thyroid, diabetes, back pain, hormonal imbalance, or any chronic condition. Fully customised and safe.",
-    tag: "Health & Healing", tagColor: "hsl(145,38%,38%)",
-    waMsg: "Hi Team Feel & Heal Yoga! 🙏 I'm interested in Therapy Yoga. Can you share more details?",
+    icon: "🌿",
+    title: "Therapy Yoga",
+    subtitle: "Chronic Health & Healing",
+    desc: "Tailored therapeutic yoga for PCOD/PCOS, thyroid, diabetes, back pain, cervical spondylosis, or mobility limitations. 100% customized.",
+    tag: "Health & Healing",
+    tagColor: "hsl(145,38%,38%)",
   },
   {
-    icon: "🏃‍♂️", title: "General Fitness Yoga", subtitle: "Strength & Flexibility",
-    desc: "Build stamina, improve posture, enhance flexibility and core strength. Ideal for professionals, beginners, and anyone seeking an active lifestyle.",
-    tag: "Fitness", tagColor: "hsl(200,55%,44%)",
-    waMsg: "Hi Team Feel & Heal Yoga! 🙏 I'm interested in General Fitness Yoga. Can you share more details?",
+    icon: "🏃‍♂️",
+    title: "General Fitness & Mobility",
+    subtitle: "Strength & Flexibility",
+    desc: "Build stamina, improve joint mobility, correct postural imbalances, and relieve desk-job stiffness. Ideal for all fitness levels.",
+    tag: "Fitness",
+    tagColor: "hsl(200,55%,44%)",
   },
 ];
 
 const OneOnOneSection = () => (
   <div>
-    <p className="text-center text-sm text-[hsl(20,15%,44%)] italic mb-8">
-      Completely personalised sessions with <strong>Team Feel &amp; Heal Yoga</strong> — timing is flexible &amp; set by mutual convenience.
+    <p className="text-center text-sm text-[hsl(20,15%,44%)] italic mb-8 max-w-xl mx-auto">
+      Completely personalised sessions guided by certified teachers — timing is flexible and set by mutual convenience (Mon–Sat, 6:00 AM – 7:00 PM).
     </p>
-    <div className="grid sm:grid-cols-2 gap-5">
+
+    <div className="grid sm:grid-cols-2 gap-6">
       {ONE_ON_ONE_PROGRAMS.map((prog, i) => (
-        <div key={i}
-          className="bg-[hsl(36,50%,99%)] rounded-2xl border border-[hsl(38,25%,90%)] overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-          <div className="h-1 flex-shrink-0" style={{ background: prog.tagColor }} />
-          <div className="p-6 flex flex-col flex-1">
-            <span className="inline-block self-start text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-4"
-              style={{ background: `${prog.tagColor}1a`, color: prog.tagColor }}>
-              {prog.tag}
-            </span>
-            <div className="text-4xl mb-3">{prog.icon}</div>
-            <h3 className="text-lg font-bold text-[hsl(20,20%,18%)] mb-0.5" style={{ fontFamily: "'Playfair Display',serif" }}>
-              {prog.title}
-            </h3>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[hsl(30,15%,50%)] mb-3">{prog.subtitle}</p>
-            <p className="text-sm text-[hsl(20,12%,42%)] leading-relaxed flex-1 mb-5">{prog.desc}</p>
-            <a href={`https://wa.me/919920155875?text=${encodeURIComponent(prog.waMsg)}`}
-              target="_blank" rel="noopener noreferrer"
-              onClick={() => track("oneone_cta_clicked", { program: prog.title })}
-              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-bold no-underline transition-all hover:opacity-90 text-white"
-              style={{ background: prog.tagColor, boxShadow: `0 4px 14px ${prog.tagColor}40` }}>
-              💬 Contact Teacher
+        <div
+          key={i}
+          className="bg-white rounded-3xl border border-[hsl(38,25%,88%)] overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between"
+        >
+          <div className="h-1.5" style={{ background: prog.tagColor }} />
+          <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <span
+                className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-3"
+                style={{ background: `${prog.tagColor}15`, color: prog.tagColor }}
+              >
+                {prog.tag}
+              </span>
+              <div className="text-4xl mb-3">{prog.icon}</div>
+              <h3
+                className="text-xl font-bold text-slate-900 mb-1"
+                style={{ fontFamily: "'Playfair Display', serif" }}
+              >
+                {prog.title}
+              </h3>
+              <p className="text-xs font-semibold text-slate-500 mb-3">{prog.subtitle}</p>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+                {prog.desc}
+              </p>
+            </div>
+
+            <a
+              href={waLink(
+                `Namaste! 🙏 I am interested in Personal 1-on-1 Sessions for ${prog.title}. Please share teacher availability and introductory details.`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 rounded-full text-xs font-bold text-white text-center flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-sm cursor-pointer"
+              style={{ background: prog.tagColor }}
+            >
+              <MessageSquare size={14} /> Consult Teacher on WhatsApp
             </a>
           </div>
         </div>

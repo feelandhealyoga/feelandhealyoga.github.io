@@ -18,11 +18,12 @@ import { AdminLeaveRequests } from './admin/LeaveRequests';
 import { AdminPerformance } from './admin/Performance';
 import { AdminReports } from './admin/Reports';
 import { AdminSettings } from './admin/Settings';
+import { BatchDemandIntelligence } from './admin/BatchDemandIntelligence';
 
 export type Route =
   | 'teacher-dashboard' | 'teacher-attendance' | 'teacher-history' | 'teacher-leave' | 'teacher-performance'
   | 'senior-dashboard' | 'senior-team' | 'senior-leaves' | 'senior-classes'
-  | 'admin-dashboard' | 'admin-teachers' | 'admin-attendance' | 'admin-leaves' | 'admin-performance' | 'admin-reports' | 'admin-settings';
+  | 'admin-dashboard' | 'admin-teachers' | 'admin-attendance' | 'admin-leaves' | 'admin-performance' | 'admin-reports' | 'admin-settings' | 'admin-demand';
 
 interface PortalCtx {
   user: User;
@@ -106,6 +107,7 @@ function RouteRenderer({ route, role }: { route: Route; role: Role }) {
     if (route === 'admin-performance') return <AdminPerformance />;
     if (route === 'admin-reports') return <AdminReports />;
     if (route === 'admin-settings') return <AdminSettings />;
+    if (route === 'admin-demand') return <BatchDemandIntelligence />;
   }
   // Fallback to dashboard
   return <div className="p-8 text-center text-gray-400">Page not found</div>;

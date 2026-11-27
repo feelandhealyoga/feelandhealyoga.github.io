@@ -22,34 +22,87 @@ const timeGreeting = () => {
 
 /* ── Knowledge Base ────────────────────────────────────────────── */
 const KB = {
-  timings: `🌅 **Morning Batches** (Mon – Fri)
-• 6:00 – 7:00 AM  (Online & Offline)
-• 8:00 – 9:00 AM  (Online & Offline)
+  timings: `🌅 **Offline Studio Batches:**
+• **Adhiraj Garden (Sec 5):** 6:00 – 7:00 AM, 8:00 – 9:00 AM, 7:30 – 8:30 PM (Mon – Fri)
+• **Matchpoint (Sec 5 - NEW):** 7:00 – 8:00 AM (Mon, Wed, Fri · General Yoga & Fitness)
 
-🌙 **Evening Batch** (Mon – Fri)
-• 7:30 – 8:30 PM  (Online & Offline)
+🌐 **Online Live Batches (Mon – Fri):**
+• 6:00 – 7:00 AM
+• 8:00 – 9:00 AM
+• 7:30 – 8:30 PM
 
-🌐 All batches available both Online and Offline.`,
+*Need custom timings? You can also submit a "Request Your Preferred Batch"!* 🌿`,
 
-  location: `📍 **Offline Studio:**\nClub House, Adhiraj Garden,\nSector 5, Kharghar, Navi Mumbai – 410210\n\n🌐 **Online classes** are also available — join from anywhere in the world!`,
+  location: `📍 **Offline Studio Locations:**
+1. **Club House, Adhiraj Garden:** Sector 5, Kharghar, Navi Mumbai – 410210
+2. **Matchpoint Studio (New):** Sector 5, Kharghar, Navi Mumbai (Active MWF 7:00–8:00 AM batch)
+
+🌐 **Online Live Studio:** Join live interactive classes from anywhere in the world!`,
 
   about: `Feel & Heal Yoga is a certified yoga studio based in Kharghar, Navi Mumbai.\n\nOur teacher **Priyanka** specialises in **Hatha Yoga, Vinyasa Flow, Pranayama**, and therapeutic yoga — with a holistic focus on healing, mindfulness, and personal transformation.\n\nWith small intimate batch sizes and a caring approach, every student gets genuine personal attention. 🙏`,
 
   free_trial: `Absolutely! 🎉 We offer a **FREE trial class** so you can experience the vibe before committing.\n\nNo strings attached — just show up with an open mind! 🌿\n\nTap below to send us a WhatsApp message and our team will confirm your free trial slot within minutes. ✅`,
 
-  pricing_offline: `We'd love to share our **Offline Group Class** plans with you! 🏠\n\nOur team will give you a personalised quote based on your schedule and goals.\n\n📞 **Reach out on WhatsApp** and we'll get back to you within minutes. 🌿🙏`,
+  pricing_offline: `🏠 **Offline Membership Plans (In-Studio, Kharghar):**
 
-  pricing_online: `We'd love to share our **Online Group Class** plans with you! 🌐\n\nOur team will give you a personalised quote based on your schedule and goals.\n\n📞 **Reach out on WhatsApp** and we'll get back to you within minutes. 🌿🙏`,
+🌿 **General Yoga & Fitness – 5 Days/Week:**
+• Monthly: **₹1,999**
+• Quarterly: **₹5,499** *(Save ₹498)* ⭐
+• Single Drop-in: **₹199**
 
-  pricing_compare: `We have a range of plans to suit every need — Individual, Couple, and Family options available for both online and offline classes! 🌿\n\nFor a personalised quote and plan recommendation, please reach out to our team directly. 🙏`,
+🌿 **General Yoga & Fitness – 3 Days/Week (Mon, Wed, Fri):**
+• Monthly: **₹1,499**
+• Quarterly: **₹4,299** *(Save ₹198)*
+• Single Drop-in: **₹199**
+*(Active at Matchpoint Sector 5 · 7–8 AM MWF. Exclusively for General Yoga).*
 
-  which_plan: `Great question! 🌿 The best plan for you depends on your schedule, goals, and whether you'd prefer online or offline classes.\n\nOur team would love to help you pick the perfect fit! Reach out on WhatsApp and we'll guide you step by step. 🙏\n\n🌟 **Our honest advice:** Start with a **free trial first** — experience the class, then our team will suggest the ideal plan for you!`,
+🔥 **Weight Loss & Fitness Program (5 Days/Week):**
+• Monthly: **₹2,499**
+• Quarterly: **₹6,499** *(Save ₹998)* ⭐
+• Single Drop-in: **₹199**
+*(Includes structured yoga, bodyweight workouts, diet chart & weekly tracking).*
 
-  couple_pricing: `Yes! We have special **Couple Plans** 💕\n\nPractising together keeps you both accountable and comes with great savings vs individual plans!\n\nFor the exact rates, please reach out to our team on WhatsApp — we'll share all the details right away. 🙏`,
+🎁 **Referral Discount:** Additional ₹500 off when joining through a member referral (verified by admin)!`,
 
-  family_pricing: `Yes! We have **Family Plans** for 3 or more members 🏡\n\nMake wellness a family habit — practice together, stay accountable together!\n\nFor the exact rates, please reach out to our team on WhatsApp — we'll share all the details right away. 🙏`,
+  pricing_online: `🌐 **Online Membership Plans (Live Interactive):**
 
-  beginner: `100% yes — beginners are always welcome! 🌱\n\nYou don't need to be flexible, fit, or have any prior experience. Our teacher guides every student patiently at their own pace.\n\nMany students join with zero yoga background and transform completely within just a few weeks. Your journey starts exactly where you are.`,
+🌿 **General Yoga & Fitness – 5 Days/Week:**
+• Monthly: **₹1,499**
+• Quarterly: **₹3,999** *(Save ₹498)* ⭐
+• Single Drop-in: **₹149**
+
+🔥 **Weight Loss & Fitness Program (5 Days/Week):**
+• Monthly: **₹1,999**
+• Quarterly: **₹4,999** *(Save ₹998)* ⭐
+• Single Drop-in: **₹149**
+*(Includes yoga & functional workouts, diet chart & progress monitoring).*
+
+🎁 **Referral Discount:** Additional ₹500 off when joining through a member referral (verified by admin)!`,
+
+  pricing_compare: `We maintain crystal clear, verified pricing:
+• **Offline General Yoga:** ₹1,999/mo (5 days) or ₹1,499/mo (3 days)
+• **Offline Weight Loss:** ₹2,499/mo (5 days only)
+• **Online General Yoga:** ₹1,499/mo (5 days)
+• **Online Weight Loss:** ₹1,999/mo (5 days)
+
+⭐ Choosing **Quarterly** saves you between ₹198 and ₹998 automatically! Plus ₹500 referral discount upon admin verification.`,
+
+  which_plan: `Great question! 🌿 Here is how to choose:
+• **For daily fitness & stress release:** General Yoga (5 Days/Wk)
+• **For busy schedules:** General Yoga 3 Days/Wk at Matchpoint Kharghar (MWF 7–8 AM)
+• **For dedicated body transformation & fat loss:** Weight Loss & Fitness Program (5 Days/Wk with diet chart)
+• **Online vs Offline:** Offline if you're in Kharghar; Online if you travel or prefer home practice.
+
+🌟 You can also start with a **FREE trial class** first!`,
+
+  referral: `🎁 **Referral Benefit Program:**
+Members joining through a referral receive an **additional ₹500 discount**!
+• Simply provide your referrer's name or referral code during enquiry or registration.
+• The discount is applied upon verification by the admin team.`,
+
+  preferred_batch: `🌿 **Request Your Preferred Batch:**
+If our current schedules don't fit your daily routine, you can submit your preferred yoga timings and days!
+We collect community preferences to introduce new batches based on demand in Kharghar and Online.`,
 
   online_offline: `We offer **both** — and you can switch anytime! 🌐📍\n\n• **Online**: Join via video call from anywhere in the world\n• **Offline**: In-person at our Kharghar studio\n\nLots of students mix both depending on their schedule. Very flexible!`,
 
@@ -160,8 +213,20 @@ const intents = [
   {
     id: "pricing",
     keys: ["fee", "price", "cost", "charge", "rate", "how much", "package", "offer", "fees", "monthly", "payment", "plan", "plans", "membership", "subscription"],
-    answer: () => `We have flexible plans for every need — Individual, Couple, and Family options, both Online and Offline! 🌿\n\nFor personalised pricing, please reach out to our team directly and we'll help you find the perfect fit. 🙏`,
-    chips: ["💬 WhatsApp", "🍯 Book Free Trial"],
+    answer: () => KB.pricing_compare,
+    chips: ["🏠 Offline Plans", "🌐 Online Plans", "🎁 Referral Discount", "🌿 Request Preferred Batch"],
+  },
+  {
+    id: "referral",
+    keys: ["referral", "refer", "referral discount", "referral code", "friend discount", "500 discount"],
+    answer: () => KB.referral,
+    chips: ["🏠 Offline Plans", "🌐 Online Plans", "💬 WhatsApp"],
+  },
+  {
+    id: "preferred_batch",
+    keys: ["preferred batch", "request batch", "custom timing", "custom batch", "new batch", "other timing", "different timing", "suitable batch", "my timing", "schedule request"],
+    answer: () => KB.preferred_batch,
+    chips: ["🌿 Request Preferred Batch", "💬 WhatsApp"],
   },
   {
     id: "pricing_compare",
@@ -344,13 +409,13 @@ const intents = [
 ];
 
 const MENU_CHIPS = [
-  "🏕️ Karjat Retreat",
   "1️⃣ Personal 1-to-1 Yoga",
-  "2️⃣ Group Yoga",
-  "3️⃣ Society Yoga",
-  "4️⃣ Corporate Wellness",
-  "5️⃣ Specific Goals",
-  "6️⃣ Other Enquiry",
+  "2️⃣ Group Memberships & Batches",
+  "3️⃣ Request Preferred Batch 🌿",
+  "4️⃣ Start Yoga in Your Society",
+  "5️⃣ Corporate Wellness",
+  "6️⃣ Specific Goals",
+  "7️⃣ Other Enquiry",
 ];
 
 const PERSONAL_SUB_CHIPS = [
@@ -392,16 +457,16 @@ const CHIP_MAP = {
   "👩 book women's": "women_batch",
   "🌿 benefits": "benefit",
   "🏘️ society yoga": "society yoga",
-  "🏕️ karjat retreat": "__retreat_form__",
-  "🏕️ karjat retreat getaway": "__retreat_form__",
   "🏘️ submit society request": "__society_link__",
   "🏘️ view franchise page": "__franchise_link__",
-  "📋 register interest": "__retreat_form__",
-  "📋 open registration form": "__retreat_form__",
-  "📋 open retreat registration form": "__retreat_form__",
-  "🏕️ karjat retreat": "retreat",
-  "🧘 activities": "retreat",
-  "📍 karjat location": "retreat",
+  "🏠 offline plans": "pricing_offline",
+  "🌐 online plans": "pricing_online",
+  "🎁 referral discount": "referral",
+  "🌿 request preferred batch": "__preferred_batch_modal__",
+  "request preferred batch": "__preferred_batch_modal__",
+  "3️⃣ request preferred batch 🌿": "__preferred_batch_modal__",
+  "3️⃣ request preferred batch": "__preferred_batch_modal__",
+  "request your preferred batch": "__preferred_batch_modal__",
   "🧘 book 1-on-1 session": "join",
   "💬 whatsapp": "__wa__",
   "💬 enroll on whatsapp": "__wa_enroll__",
@@ -473,7 +538,7 @@ export default function YogiChatbot() {
   const [messages, setMessages] = useState([
     {
       from: "bot",
-      text: `🌿 *Namaste! Welcome to Feel & Heal Yoga* 🙏\n\nHow can we help you today?\n\n1️⃣ Personal 1-to-1 Yoga\n2️⃣ Group Yoga – Online / Offline\n3️⃣ Start Yoga in Your Society\n4️⃣ Corporate / Group Wellness\n5️⃣ Yoga for Specific Goals\n6️⃣ Other Enquiry\n\n👉 *Reply with a number to continue.*`,
+      text: `🌿 *Namaste! Welcome to Feel & Heal Yoga* 🙏\n\nHow can we help you today?\n\n1️⃣ Personal 1-to-1 Yoga\n2️⃣ Group Memberships & Batches\n3️⃣ Request Preferred Batch 🌿\n4️⃣ Start Yoga in Your Society\n5️⃣ Corporate / Group Wellness\n6️⃣ Yoga for Specific Goals\n7️⃣ Other Enquiry\n\n👉 *Reply with a number or tap an option below.*`,
       time: timeStr(),
     },
   ]);
@@ -943,19 +1008,21 @@ export default function YogiChatbot() {
   const handleMenuInput = (text) => {
     const t = text.trim().toLowerCase();
     // Extract menu choice number safely — MUST NOT match "28 male", "25", etc.
-    const num = getMenuNumber(t, 6)
+    const num = getMenuNumber(t, 7)
       || (t.includes("1️⃣") ? "1"
       : t.includes("2️⃣") ? "2"
       : t.includes("3️⃣") ? "3"
       : t.includes("4️⃣") ? "4"
       : t.includes("5️⃣") ? "5"
       : t.includes("6️⃣") ? "6"
+      : t.includes("7️⃣") ? "7"
       : t === "1" || t === "personal" || t === "personal yoga" ? "1"
-      : t === "2" || t === "group" || t === "group yoga" ? "2"
-      : t === "3" || t === "society" || t === "society yoga" ? "3"
-      : t === "4" || t === "corporate" || t === "corporate wellness" ? "4"
-      : t === "5" || t === "specific goals" ? "5"
-      : t === "6" || t === "other" || t === "other enquiry" ? "6"
+      : t === "2" || t === "group" || t === "group yoga" || t.includes("membership") ? "2"
+      : t === "3" || t === "preferred batch" || t.includes("request batch") ? "3"
+      : t === "4" || t === "society" || t === "society yoga" ? "4"
+      : t === "5" || t === "corporate" || t === "corporate wellness" ? "5"
+      : t === "6" || t === "specific goals" ? "6"
+      : t === "7" || t === "other" || t === "other enquiry" ? "7"
       : null);
 
     if (menuStage === "main") {
@@ -970,14 +1037,26 @@ export default function YogiChatbot() {
       }
       if (num === "2") {
         setMenuStage("main");
-        setChips(["🍯 Book Free Trial", "⏰ Class Timings"]);
+        setChips(["🏠 Offline Plans", "🌐 Online Plans", "🌿 Request Preferred Batch", "🍯 Book Free Trial"]);
         botReply(
-          `🌿 *Group Yoga – Online / Offline*\n\nJoin our welcoming group batches — suitable for all levels!\n\n⏰ *Batch Timings (Mon – Fri):*\n• 6:00 – 7:00 AM (Online & Offline)\n• 8:00 – 9:00 AM (Online & Offline)\n• 7:30 – 8:30 PM (Online & Offline)\n\nWould you like to book a **FREE trial class** first? 🎉`,
+          `🌿 *Group Yoga Memberships & Active Batches*\n\nWe offer General Yoga & Fitness and Weight Loss programs with small, focused batches:\n\n📍 **Adhiraj Garden Studio (Sec 5, Kharghar - Mon to Fri):**\n• 6:00 – 7:00 AM\n• 8:00 – 9:00 AM\n• 7:30 – 8:30 PM\n\n📍 **Matchpoint Studio (Sec 5, Kharghar - Mon, Wed, Fri):**\n• 7:00 – 8:00 AM (General Yoga 3 Days/Wk: ₹1,499/mo)\n\n🌐 **Online Live Studio (Mon to Fri):**\n• 6:00 – 7:00 AM, 8:00 – 9:00 AM, 7:30 – 8:30 PM\n\nWhich format would you like to explore? 👇`,
           500
         );
         return true;
       }
       if (num === "3") {
+        setMenuStage("main");
+        botReply(
+          `🌿 *Request Your Preferred Batch*\n\nIf our current timings don't suit your routine, we collect community schedule requests to launch new batches in Kharghar and Online based on demand!\n\nTap below to share your preferred days and timings 👇`,
+          400
+        );
+        window.dispatchEvent(new CustomEvent("open-preferred-batch-modal"));
+        setTimeout(() => {
+          setChips(["🏠 Main Menu", "🍯 Book Free Trial", "💬 WhatsApp"]);
+        }, 1200);
+        return true;
+      }
+      if (num === "4") {
         setMenuStage("main");
         botReply(
           `🏡 *Start Yoga in Your Society*\n\nBring Feel & Heal Yoga to your residential society or community! 🌿\n\nWe offer regular group yoga classes conducted at your society — for all age groups.\n\nTap below to submit your enquiry and our team will get in touch within 24 hours. 🙏`,
@@ -989,7 +1068,7 @@ export default function YogiChatbot() {
         }, 1800);
         return true;
       }
-      if (num === "4") {
+      if (num === "5") {
         setMenuStage("main");
         const waMsg = "Namaste! 🙏 I'm interested in Corporate / Group Wellness Yoga sessions from Feel & Heal Yoga. Please share more details.";
         botReply(
@@ -1002,7 +1081,7 @@ export default function YogiChatbot() {
         }, 1800);
         return true;
       }
-      if (num === "5") {
+      if (num === "6") {
         setMenuStage("personal_sub");
         setChips(PERSONAL_SUB_CHIPS);
         botReply(
@@ -1011,7 +1090,7 @@ export default function YogiChatbot() {
         );
         return true;
       }
-      if (num === "6") {
+      if (num === "7") {
         setMenuStage("main");
         const waMsg = "Namaste! 🙏 I have an enquiry about Feel & Heal Yoga. Could you please help me?";
         botReply(
@@ -1092,12 +1171,12 @@ export default function YogiChatbot() {
       }, 1600);
       return;
     }
-    if (mapped === "__retreat_form__") {
-      botReply("Tap below to connect with our Feel & Heal Yoga team on WhatsApp and register your interest in the **Karjat Mindfulness Retreat**! 🌿\n\nOur team will share all the details and confirm your spot. 🙏", 400);
+    if (mapped === "__preferred_batch_modal__") {
+      botReply("Opening the **Preferred Batch Request** form! 🌿\n\nTell us your preferred days and timings, and we will collect community demand to introduce new batches matching your schedule.", 400);
+      window.dispatchEvent(new CustomEvent("open-preferred-batch-modal"));
       setTimeout(() => {
-        addSpecial("wa", { text: "💬 Register on WhatsApp", url: waUrl("Namaste! 🙏 I am interested in the Feel & Heal Yoga Karjat Mindfulness Retreat on 28–29 November 2026. Please share registration details and availability.") });
-        setChips(["🧘 Activities", "📍 Karjat Location", "❓ FAQ"]);
-      }, 1200);
+        setChips(["🏠 Main Menu", "🍯 Book Free Trial", "💬 WhatsApp"]);
+      }, 1000);
       return;
     }
 
@@ -1118,7 +1197,7 @@ export default function YogiChatbot() {
       setMenuStage("main");
       setPersonalStep("");
       setTimeout(() => setChips(MENU_CHIPS), 400);
-      botReply(`🌿 *Namaste! Welcome to Feel & Heal Yoga* 🙏\n\nHow can we help you today?\n\n1️⃣ Personal 1-to-1 Yoga\n2️⃣ Group Yoga – Online / Offline\n3️⃣ Start Yoga in Your Society\n4️⃣ Corporate / Group Wellness\n5️⃣ Yoga for Specific Goals\n6️⃣ Other Enquiry\n\n👉 *Reply with a number to continue.*`, 400);
+      botReply(`🌿 *Namaste! Welcome to Feel & Heal Yoga* 🙏\n\nHow can we help you today?\n\n1️⃣ Personal 1-to-1 Yoga\n2️⃣ Group Memberships & Batches\n3️⃣ Request Preferred Batch 🌿\n4️⃣ Start Yoga in Your Society\n5️⃣ Corporate Wellness\n6️⃣ Specific Goals\n7️⃣ Other Enquiry\n\n👉 *Reply with a number or tap an option below.*`, 400);
       return;
     }
     if (menuStage === "personal_details" && personalStep) {

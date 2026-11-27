@@ -52,6 +52,7 @@ export function AdminDashboard() {
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:20 }}>
         {([
           ['Manage Teachers', 'admin-teachers', '#1b4332', '#f0fdf4'],
+          ['Batch Demand Intelligence', 'admin-demand', '#059669', '#ecfdf5'],
           ['All Attendance', 'admin-attendance', '#0369a1', '#eff6ff'],
           ['Leave Requests', 'admin-leaves', '#7c3aed', '#ede9fe'],
           ['Reports', 'admin-reports', '#c2410c', '#fff7ed'],
