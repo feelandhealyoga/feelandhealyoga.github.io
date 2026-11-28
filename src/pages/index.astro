@@ -18,7 +18,7 @@ import { PreferredBatchModal } from "../components/PreferredBatchModal";
 import { PromotionalPopup } from "../components/PromotionalPopup";
 import { PremiumBackground } from "../components/PremiumBackground";
 import { MobileApp } from "../components/MobileApp";
-import { RetreatBanner } from "../components/RetreatBanner";
+import { RetreatBanner as GivingBackBanner } from "../components/RetreatBanner";
 import { EventAnnouncementModal } from "../components/EventAnnouncementModal";
 import YogiChatbot from "../components/yogichatbot.jsx";
 import "../index.css";
@@ -163,9 +163,9 @@ import "../index.css";
     <!-- Mobile app shell (phones & tablets only) -->
     <MobileApp client:load />
 
-    <!-- Retreat banner: visible on mobile too -->
+    <!-- Giving Back event banner: visible on mobile too -->
     <div class="md:hidden">
-      <RetreatBanner client:load />
+      <GivingBackBanner client:load />
     </div>
 
     <!-- Desktop: background (hidden on mobile) -->
@@ -176,7 +176,7 @@ import "../index.css";
     <!-- Desktop: full page content (hidden on mobile) -->
     <main class="hidden md:block">
       <HeroSection client:load />
-      <RetreatBanner client:load />
+      <GivingBackBanner client:load />
       <AboutSection client:load />
       <InstructorSection client:load />
       <ExperienceSection client:load />

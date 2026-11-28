@@ -147,13 +147,6 @@ We collect community preferences to introduce new batches based on demand in Kha
 };
 
 /* ── Intent Definitions ────────────────────────────────────────── */
-const RETREAT_INFO = {
-  dates: "28–29 November 2026 (Saturday–Sunday)",
-  location: "Karjat, Maharashtra",
-  activities: "Yoga & Meditation, Breathwork & Mindfulness, Mindful Tea, Meaningful Connections, Music, and Fun Games",
-  page: "https://feelandhealyoga.com/retreat/karjat-2026",
-};
-
 const intents = [
   {
     id: "giving_back",
@@ -180,14 +173,6 @@ const intents = [
     ],
     noLead: true,
   },
-  {
-    id: "retreat",
-    keys: ["retreat", "karjat", "mindfulness retreat", "1 night", "one night", "november retreat", "october retreat", "camp", "getaway", "weekend retreat", "nature retreat", "28 november", "29 november", "24 october", "25 october", "register interest", "register retreat"],
-    answer: () => `Namaste! 🌿\n\nFeel & Heal Yoga is organising a **1-Night Mindfulness Retreat in Karjat** on **${RETREAT_INFO.dates}**.\n\nActivities: ${RETREAT_INFO.activities}.\n\nTap **"💬 Register on WhatsApp"** below to connect with our team — they'll share all the details and confirm your spot! 🙏`,
-    chips: ["🧘 Activities", "📍 Karjat Location", "❓ FAQ", "💬 WhatsApp"],
-    noLead: true,
-  },
-
   {
     id: "greeting",
     keys: ["hi", "hello", "hey", "namaste", "hii", "helo", "good morning", "good evening", "good afternoon", "sup", "howdy", "namaskar"],
@@ -760,25 +745,7 @@ export default function YogiChatbot() {
     return () => window.removeEventListener("open-yogi-chat", handler);
   }, []);
 
-  // Listen for open-yogi-retreat — dispatched by retreat banner/page buttons
-  useEffect(() => {
-    const handler = () => {
-      setOpen(true);
-      setUnread(0);
-      setTimeout(() => {
-        botReply(
-          `Namaste! 🌿\n\nFeel & Heal Yoga is organising a **1-Night Mindfulness Retreat in Karjat** on **28–29 November 2026**.\n\nActivities include Yoga & Meditation, Breathwork, Mindful Tea, Music, and meaningful connections in nature.\n\nTap below to register your interest on WhatsApp — our team will reach out with all the details and confirm your spot! 🙏`,
-          300,
-          ["🧘 Activities", "📍 Where is Karjat?", "❓ More Questions"]
-        );
-        setTimeout(() => {
-          addSpecial("wa", { text: "💬 Register on WhatsApp", url: waUrl("Namaste! 🙏 I am interested in the Feel & Heal Yoga Karjat Mindfulness Retreat on 28–29 November 2026. Please share registration details and availability.") });
-        }, 800);
-      }, 350);
-    };
-    window.addEventListener("open-yogi-retreat", handler);
-    return () => window.removeEventListener("open-yogi-retreat", handler);
-  }, [botReply, addSpecial]);
+
 
   useEffect(() => {
     if (!open || collecting) return;

@@ -26,7 +26,7 @@ export const EventAnnouncementModal = () => {
   const handleClose = useCallback(() => {
     setIsOpen(false);
     if (typeof window !== "undefined") {
-      sessionStorage.setItem(`fhy_event_dismissed_${eventData.id}`, "true");
+      sessionStorage.setItem(`fhy_giving_back_dismissed_v2_${eventData.id}`, "true");
     }
     document.body.style.overflow = "";
   }, [eventData.id]);
@@ -40,18 +40,21 @@ export const EventAnnouncementModal = () => {
     // 2. Check sessionStorage so it displays maximum once per browser session
     const isDismissed =
       typeof window !== "undefined"
-        ? sessionStorage.getItem(`fhy_event_dismissed_${eventData.id}`)
+        ? sessionStorage.getItem(`fhy_giving_back_dismissed_v2_${eventData.id}`)
         : null;
 
-    if (isDismissed) {
+    // Check if URL has ?event=giving_back to force open
+    const forceOpen = typeof window !== "undefined" && window.location.search.includes("event=giving_back");
+
+    if (isDismissed && !forceOpen) {
       return;
     }
 
-    // 3. Automatically appear 3 seconds after homepage loads
+    // 3. Automatically appear promptly after homepage loads
     const timer = setTimeout(() => {
       setIsOpen(true);
       document.body.style.overflow = "hidden";
-    }, 3000);
+    }, 600);
 
     // 4. Keyboard dismissal with Escape key
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -94,7 +97,7 @@ export const EventAnnouncementModal = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="giving-back-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-md animate-in fade-in duration-300"
+      className="fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-md animate-in fade-in duration-300"
       onClick={(e) => {
         // Dismiss when clicking outside modal box
         if (e.target === e.currentTarget) {

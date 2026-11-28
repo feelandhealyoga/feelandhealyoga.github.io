@@ -363,7 +363,7 @@ const Topbar = ({ title, setMenu, setTab }: { title:string; setMenu:(v:boolean)=
    Hero (flex:1) + Yogi + Teacher strip + Book CTA
 ═════════════════════════════════════*/
 const HomeScreen = ({ setTab, setMenu }: { setTab:(t:Tab)=>void; setMenu:(v:boolean)=>void }) => {
-  const openRetreat = () => window.dispatchEvent(new CustomEvent("open-yogi-retreat"));
+  const openGivingBackModal = () => window.dispatchEvent(new CustomEvent("open-giving-back-modal"));
 
   return (
     <div style={{ display:"flex", flexDirection:"column", background:"#0D1F17" }}>
@@ -511,7 +511,7 @@ const HomeScreen = ({ setTab, setMenu }: { setTab:(t:Tab)=>void; setMenu:(v:bool
       </section>
 
       {/* ══════════════════════════════
-          SECTION 3 — KARJAT RETREAT
+          SECTION 3 — GIVING BACK ❤️
       ══════════════════════════════ */}
       <section style={{
         background:"linear-gradient(135deg, #0D1F17 0%, #173F32 55%, #1C2E20 100%)",
@@ -528,44 +528,39 @@ const HomeScreen = ({ setTab, setMenu }: { setTab:(t:Tab)=>void; setMenu:(v:bool
             background:"rgba(201,166,107,0.15)", border:"1px solid rgba(201,166,107,0.30)",
             borderRadius:99, padding:"4px 12px", marginBottom:18 }}>
             <span style={{ width:6, height:6, borderRadius:"50%", background:"#C9A66B",
-              display:"inline-block", animation:"pulse-dot 2s infinite" }} />
+              display:"inline-block" }} />
             <span style={{ fontSize:9, fontWeight:700, letterSpacing:"0.14em",
-              textTransform:"uppercase" as const, color:"#C9A66B" }}>Retreat · 28–29 Nov 2026</span>
+              textTransform:"uppercase" as const, color:"#C9A66B" }}>Giving Back ❤️ · 1st Dec 2026</span>
           </div>
 
           <h2 style={{ fontFamily:"'Playfair Display',serif", fontSize:26, fontWeight:700,
             color:"#F7F4EC", margin:"0 0 8px", lineHeight:1.2 }}>
-            Your Phone Has<br/>
-            <em style={{ color:"#A8C5A0", fontStyle:"italic" }}>Airplane Mode.</em>
+            Celebrating 3 Years<br/>
+            <em style={{ color:"#A8C5A0", fontStyle:"italic" }}>With a Purpose.</em>
           </h2>
-          <p style={{ fontSize:12, color:"rgba(247,244,236,0.55)", margin:"0 0 6px" }}>
-            Why don't you?
+          <p style={{ fontSize:12, color:"rgba(247,244,236,0.75)", margin:"0 0 6px", lineHeight:1.6 }}>
+            Visiting an Old Age Home, spending quality time with senior citizens, and conducting a special Yoga &amp; Wellness Session.
           </p>
-          <p style={{ fontSize:12, color:"rgba(247,244,236,0.45)", margin:"0 0 24px", lineHeight:1.65 }}>
-            📍 Karjat, Maharashtra &nbsp;·&nbsp; 1-Night Mindfulness Retreat
+          <p style={{ fontSize:12, color:"rgba(201,166,107,0.9)", margin:"0 0 20px", lineHeight:1.65, fontWeight:600 }}>
+            📍 Sector 12, Kharghar &nbsp;·&nbsp; 9:30 AM – 10:30 AM IST
           </p>
 
-          {/* Activities */}
+          {/* Activities / Ways to join */}
           <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:24 }}>
-            {["🧘 Yoga","🌬️ Breathwork","🍵 Tea","🎵 Music","🤝 Connect","🎲 Games"].map(a => (
-              <span key={a} style={{ fontSize:10, color:"rgba(247,244,236,0.65)",
-                background:"rgba(255,255,255,0.07)", border:"1px solid rgba(255,255,255,0.10)",
+            {["🙋 Volunteer","🎁 Daily Essentials","❤️ Be There","🧘 Yoga Session","🌸 Free for All"].map(a => (
+              <span key={a} style={{ fontSize:10, color:"rgba(247,244,236,0.85)",
+                background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)",
                 borderRadius:99, padding:"4px 10px" }}>{a}</span>
             ))}
           </div>
 
-          <button onClick={openRetreat} className="fh-tap" style={{
+          <button onClick={openGivingBackModal} className="fh-tap" style={{
             width:"100%", padding:"14px", borderRadius:99, border:"none", cursor:"pointer",
             background:"linear-gradient(135deg, #C9A66B, #B8924F)",
             color:"#173F32", fontSize:14, fontWeight:700,
             fontFamily:"'Inter',sans-serif", letterSpacing:"0.03em",
             boxShadow:"0 6px 24px rgba(201,166,107,0.35)",
-          } as any}>Register with YOGI AI →</button>
-
-          <a href="/retreat/karjat-2026" style={{
-            display:"block", textAlign:"center" as const, marginTop:12,
-            fontSize:11, color:"rgba(247,244,236,0.40)", textDecoration:"none",
-          }}>View full retreat details ↗</a>
+          } as any}>Join the Initiative →</button>
         </div>
       </section>
 

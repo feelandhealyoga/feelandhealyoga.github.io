@@ -9,6 +9,7 @@ import {
   type Campaign,
   type PlanPromoCalculation,
 } from "@/lib/campaign-engine";
+import { isGivingBackEventActive } from "@/lib/events-data";
 import { MEMBERSHIP_PLANS, OFFICIAL_REGISTRATION_URL, BRAND_TAGLINE } from "@/lib/membership-data";
 import { X, Sparkles, Check, ArrowRight, MessageSquare, AlertCircle, Calendar, ChevronDown, ChevronUp } from "lucide-react";
 
@@ -27,17 +28,24 @@ export const PromotionalPopup = () => {
     setCampaign(active);
 
     if (active) {
-      // Check if user dismissed it in this session
-      const dismissed = typeof window !== "undefined" ? sessionStorage.getItem(`fhy_promo_dismissed_${active.id}`) : null;
-      if (!dismissed) {
-        // Show after 2 seconds on first visit
-        const timer = setTimeout(() => {
-          setIsOpen(true);
-        }, 1800);
-        return () => clearTimeout(timer);
-      } else {
-        // Banner remains visible if previously dismissed
+      // If Giving Back community event is active, prioritize it as the primary popup
+      // and keep the promotional offer accessible via bottom banner/re-open buttons
+      const isGivingBackActive = isGivingBackEventActive(storedDate || undefined);
+      if (isGivingBackActive) {
         setIsBannerVisible(true);
+      } else {
+        // Check if user dismissed it in this session
+        const dismissed = typeof window !== "undefined" ? sessionStorage.getItem(`fhy_promo_dismissed_${active.id}`) : null;
+        if (!dismissed) {
+          // Show after 2 seconds on first visit
+          const timer = setTimeout(() => {
+            setIsOpen(true);
+          }, 1800);
+          return () => clearTimeout(timer);
+        } else {
+          // Banner remains visible if previously dismissed
+          setIsBannerVisible(true);
+        }
       }
     }
 

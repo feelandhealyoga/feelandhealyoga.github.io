@@ -1,194 +1,130 @@
-import { useEffect, useState } from "react";
-
-const RETREAT_DATE = new Date("2026-11-28T06:00:00+05:30");
-
-function useCountdown(target: Date) {
-  const calc = () => {
-    const diff = target.getTime() - Date.now();
-    if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
-    return {
-      days:    Math.floor(diff / 86400000),
-      hours:   Math.floor((diff % 86400000) / 3600000),
-      minutes: Math.floor((diff % 3600000)  / 60000),
-      seconds: Math.floor((diff % 60000)    / 1000),
-    };
-  };
-  const [time, setTime] = useState(calc);
-  useEffect(() => {
-    const id = setInterval(() => setTime(calc()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return time;
-}
+import { useState, useEffect } from "react";
+import { GIVING_BACK_EVENT, isGivingBackEventActive } from "@/lib/events-data";
+import { Heart, Calendar, Clock, MapPin, HandHeart, Gift, Users, ArrowRight } from "lucide-react";
 
 export const RetreatBanner = () => {
-  const { days, hours, minutes, seconds } = useCountdown(RETREAT_DATE);
+  const [isActive, setIsActive] = useState(true);
 
-  const openRetreatsYogi = () => {
-    window.dispatchEvent(new CustomEvent("open-yogi-retreat"));
-    // analytics
-    try { (window as any).gtag?.("event", "retreat_yogi_opened", { event_category: "retreat" }); } catch (_) {
-      // Ignore analytics errors
-    }
+  useEffect(() => {
+    setIsActive(isGivingBackEventActive());
+  }, []);
+
+  if (!isActive) return null;
+
+  const openEventModal = () => {
+    window.dispatchEvent(new CustomEvent("open-giving-back-modal"));
   };
 
-  const trackExplore = () => {
-    try { (window as any).gtag?.("event", "retreat_explore_clicked", { event_category: "retreat" }); } catch (_) {
-      // Ignore analytics errors
-    }
+  const openWhatsAppGroup = () => {
+    window.open(GIVING_BACK_EVENT.whatsappGroupUrl || GIVING_BACK_EVENT.whatsappFallbackUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
     <section
-      id="retreat-banner"
-      aria-label="Karjat Mindfulness Retreat"
+      id="giving-back-banner"
+      aria-label="Giving Back Community Initiative"
       style={{
-        background: "linear-gradient(135deg, hsl(80,18%,14%) 0%, hsl(145,30%,18%) 50%, hsl(25,35%,22%) 100%)",
+        background: "linear-gradient(135deg, hsl(150, 45%, 15%) 0%, hsl(145, 38%, 20%) 50%, hsl(35, 30%, 18%) 100%)",
         position: "relative",
         overflow: "hidden",
+        borderBottom: "1px solid rgba(255,255,255,0.1)",
       }}
+      className="py-4 px-4 sm:px-6"
     >
-      {/* Subtle texture dots */}
-      <div aria-hidden style={{
-        position: "absolute", inset: 0, opacity: 0.06,
-        backgroundImage: "radial-gradient(hsl(38,80%,75%) 1px, transparent 1px)",
-        backgroundSize: "28px 28px",
-      }} />
+      {/* Decorative ambient glow */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-20 -left-20 w-72 h-72 rounded-full pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(196,139,47,0.18) 0%, transparent 70%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(64,145,108,0.2) 0%, transparent 70%)",
+        }}
+      />
 
-      {/* Leaf accents */}
-      <div aria-hidden style={{ position: "absolute", top: -30, right: -30, fontSize: 120, opacity: 0.07, transform: "rotate(20deg)", userSelect: "none" }}>🌿</div>
-      <div aria-hidden style={{ position: "absolute", bottom: -20, left: -20, fontSize: 100, opacity: 0.07, transform: "rotate(-15deg)", userSelect: "none" }}>🍃</div>
-
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "56px 24px 48px", position: "relative", zIndex: 1 }}>
-
-        {/* Label pill */}
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
-          <span style={{
-            display: "inline-flex", alignItems: "center", gap: 6,
-            background: "rgba(251,191,36,0.15)", border: "1px solid rgba(251,191,36,0.35)",
-            borderRadius: 999, padding: "5px 16px",
-            fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase",
-            color: "hsl(38,90%,72%)",
-          }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "hsl(38,90%,62%)", display: "inline-block", animation: "pulse-dot 2s infinite" }} />
-            1-Night Mindfulness Retreat · Karjat
-          </span>
-        </div>
-
-        {/* Headline */}
-        <h2 style={{
-          textAlign: "center", margin: "0 0 12px",
-          fontFamily: "'Playfair Display', serif",
-          fontSize: "clamp(26px, 5vw, 46px)",
-          fontWeight: 800, lineHeight: 1.2,
-          color: "hsl(38,60%,94%)",
-          letterSpacing: "-0.01em",
-        }}>
-          Your Phone Has Airplane Mode.
-          <br />
-          <em style={{ color: "hsl(145,50%,68%)", fontStyle: "italic" }}>Why Don't You?</em>
-        </h2>
-
-        {/* Sub */}
-        <p style={{ textAlign: "center", color: "hsl(38,25%,72%)", fontSize: 16, margin: "0 auto 8px", maxWidth: 480 }}>
-          Switch off the noise. Tune into yourself.
-        </p>
-        <p style={{ textAlign: "center", color: "hsl(38,60%,80%)", fontSize: 14, fontWeight: 600, margin: "0 0 32px", letterSpacing: "0.02em" }}>
-          📅 28 – 29 November 2026 &nbsp;·&nbsp; 📍 Karjat, Maharashtra
-        </p>
-
-        {/* Activities row */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 36 }}>
-          {[
-            ["🧘", "Yoga & Meditation"],
-            ["🌬️", "Breathwork"],
-            ["🍵", "Mindful Tea"],
-            ["🎵", "Music"],
-            ["🤝", "Connections"],
-            ["🎲", "Fun Games"],
-          ].map(([icon, label]) => (
-            <span key={label} style={{
-              display: "inline-flex", alignItems: "center", gap: 5,
-              background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)",
-              borderRadius: 999, padding: "5px 14px",
-              fontSize: 12, color: "hsl(38,40%,85%)", fontWeight: 500,
-            }}>
-              {icon} {label}
-            </span>
-          ))}
-        </div>
-
-        {/* CTA buttons */}
-        <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginBottom: 36 }}>
-          <a
-            href="/retreat/karjat-2026"
-            onClick={trackExplore}
-            id="retreat-explore-btn"
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 relative z-10">
+        {/* Left: Badge & Info */}
+        <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5">
+          <div
+            className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg"
             style={{
-              display: "inline-flex", alignItems: "center", gap: 8,
-              background: "linear-gradient(135deg, hsl(145,40%,36%), hsl(160,42%,44%))",
-              color: "#fff", fontWeight: 700, fontSize: 15,
-              padding: "13px 28px", borderRadius: 999, border: "none",
-              textDecoration: "none", cursor: "pointer",
-              boxShadow: "0 4px 20px hsla(145,40%,36%,0.45)",
-              transition: "transform 0.2s, box-shadow 0.2s",
+              background: "linear-gradient(135deg, hsl(38, 80%, 55%), hsl(25, 75%, 45%))",
+              color: "#fff",
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}
           >
-            🌿 Explore Retreat
-          </a>
+            <Heart className="w-6 h-6 fill-white text-white animate-pulse" />
+          </div>
+
+          <div>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+              <span
+                className="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full"
+                style={{
+                  background: "rgba(245, 158, 11, 0.2)",
+                  color: "#fbbf24",
+                  border: "1px solid rgba(245, 158, 11, 0.35)",
+                }}
+              >
+                GIVING BACK ❤️
+              </span>
+              <span className="text-xs text-white/60 font-medium">
+                Celebrating 3 Years with a Purpose
+              </span>
+            </div>
+
+            <h3 className="text-base sm:text-lg font-serif font-bold text-white tracking-tight">
+              Visiting an Old Age Home · Yoga, Wellness &amp; Meaningful Time
+            </h3>
+
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-white/75 mt-1 font-sans">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                {GIVING_BACK_EVENT.displayDate}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-amber-400" />
+                {GIVING_BACK_EVENT.displayTime}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                {GIVING_BACK_EVENT.location}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Actions */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
           <button
-            onClick={openRetreatsYogi}
-            id="retreat-yogi-btn"
+            onClick={openEventModal}
+            className="px-4 py-2 rounded-full text-xs font-semibold text-white/90 hover:text-white transition-colors"
             style={{
-              display: "inline-flex", alignItems: "center", gap: 8,
-              background: "linear-gradient(135deg, hsl(25,70%,44%), hsl(15,72%,38%))",
-              color: "#fff", fontWeight: 700, fontSize: 15,
-              padding: "13px 28px", borderRadius: 999, border: "none",
-              cursor: "pointer",
-              boxShadow: "0 4px 20px hsla(25,70%,44%,0.45)",
-              transition: "transform 0.2s",
+              background: "rgba(255, 255, 255, 0.1)",
+              border: "1px solid rgba(255, 255, 255, 0.2)",
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}
           >
-            💬 Register with YOGI AI
+            📋 Event Details
+          </button>
+
+          <button
+            onClick={openWhatsAppGroup}
+            className="flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-md"
+            style={{
+              background: "linear-gradient(135deg, hsl(38, 85%, 52%), hsl(25, 80%, 46%))",
+              color: "#1b4332",
+            }}
+          >
+            <Heart className="w-3.5 h-3.5 fill-current" />
+            <span>Join the Initiative</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
-
-        {/* Countdown */}
-        <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-          {[
-            [days, "Days"],
-            [hours, "Hours"],
-            [minutes, "Minutes"],
-            [seconds, "Seconds"],
-          ].map(([val, label]) => (
-            <div key={label as string} style={{ textAlign: "center" }}>
-              <div style={{
-                background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.14)",
-                borderRadius: 12, padding: "10px 18px", minWidth: 60,
-                fontFamily: "'DM Mono', monospace",
-                fontSize: "clamp(20px, 4vw, 30px)", fontWeight: 800,
-                color: "hsl(38,85%,78%)", lineHeight: 1,
-              }}>
-                {String(val).padStart(2, "0")}
-              </div>
-              <div style={{ fontSize: 10, color: "hsl(38,20%,60%)", marginTop: 4, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-                {label}
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
-
-      <style>{`
-        @keyframes pulse-dot {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50%       { opacity: 0.5; transform: scale(1.4); }
-        }
-      `}</style>
     </section>
   );
 };
