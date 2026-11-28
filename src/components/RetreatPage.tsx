@@ -57,7 +57,9 @@ const RegistrationForm = () => {
       setWaUrl(data.whatsapp_url || WA_URL);
       setSubmitted(true);
       localStorage.setItem("retreat_submitted_karjat2026", "1");
-      try { (window as any).gtag?.("event", "retreat_form_submitted", { event_category: "retreat" }); } catch (_) {}
+      try { (window as any).gtag?.("event", "retreat_form_submitted", { event_category: "retreat" }); } catch (_) {
+        // Ignore analytics errors
+      }
     } catch (err: any) {
       setStatus("error");
       setMsg(err.message || "Something went wrong. Please try WhatsApp instead.");
@@ -80,7 +82,11 @@ const RegistrationForm = () => {
       </h3>
       <p style={{ color: "hsl(20,14%,40%)", fontSize: 15, lineHeight: 1.6, marginBottom: 24 }}>{msg}</p>
       <a href={waUrl} target="_blank" rel="noopener noreferrer"
-        onClick={() => { try { (window as any).gtag?.("event", "retreat_wa_clicked", { event_category: "retreat" }); } catch (_) {} }}
+        onClick={() => {
+          try { (window as any).gtag?.("event", "retreat_wa_clicked", { event_category: "retreat" }); } catch (_) {
+            // Ignore analytics errors
+          }
+        }}
         style={{
           display: "inline-flex", alignItems: "center", gap: 8,
           background: "hsl(142,70%,35%)", color: "#fff", fontWeight: 700,
@@ -217,10 +223,16 @@ export const RetreatPage = () => {
 
   const openYogiRetreat = () => {
     window.dispatchEvent(new CustomEvent("open-yogi-retreat"));
-    try { (window as any).gtag?.("event", "retreat_yogi_opened", { event_category: "retreat" }); } catch (_) {}
+    try { (window as any).gtag?.("event", "retreat_yogi_opened", { event_category: "retreat" }); } catch (_) {
+      // Ignore analytics errors
+    }
   };
 
-  const trackWa = () => { try { (window as any).gtag?.("event", "retreat_wa_clicked", { event_category: "retreat" }); } catch (_) {} };
+  const trackWa = () => {
+    try { (window as any).gtag?.("event", "retreat_wa_clicked", { event_category: "retreat" }); } catch (_) {
+      // Ignore analytics errors
+    }
+  };
 
   const sectionStyle: React.CSSProperties = { padding: "64px 24px", maxWidth: 860, margin: "0 auto" };
   const h2Style: React.CSSProperties = { fontFamily: "'Playfair Display',serif", fontSize: "clamp(24px,4vw,36px)", fontWeight: 800, color: "hsl(20,20%,14%)", marginBottom: 12 };

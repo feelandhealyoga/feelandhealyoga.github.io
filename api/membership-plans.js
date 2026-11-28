@@ -3,6 +3,13 @@
 // Returns the centralized single source of truth for Plans, Locations, and Batches
 // ═══════════════════════════════════════════════════════════════════════════════
 
+import {
+  getActiveCampaign,
+  getAllPlansPromoCalculation,
+  getDynamicStartingPrice,
+  formatReadableDate,
+} from '../src/lib/campaign-engine.js';
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -277,6 +284,45 @@ export default async function handler(req, res) {
     whatsappNumber: "919920155875",
     brandTagline: "Feel & Heal Yoga\nYoga | Fitness | Therapy | Wellness",
   };
+
+  const activePromo = getActiveCampaign();
+  const promoPlans = getAllPlansPromoCalculation(activePromo);
+  const startingPrice = getDynamicStartingPrice(activePromo);
+
+  data.activePromotion = activePromo ? {
+    id: activePromo.id,
+    name: activePromo.name,
+    headline: activePromo.headline,
+    discountPercent: activePromo.discountPercent,
+    validUntil: activePromo.endDate,
+    formattedValidUntil: formatReadableDate(activePromo.endDate),
+    isAdvanceRegistration: Boolean(activePromo.isAdvanceRegistration),
+    commencementDate: activePromo.commencementDate || null,
+    terms: activePromo.terms,
+    startingPrice,
+  } : null;
+
+  data.plans = data.plans.map(p => {
+    const calc = promoPlans.find(c => c.planId === p.id);
+    if (!calc || !calc.isEligible) return p;
+    return {
+      ...p,
+      promotionalPricing: {
+        isEligible: true,
+        discountPercent: activePromo ? activePromo.discountPercent : 20,
+        monthly: {
+          original: calc.monthly.originalPrice,
+          promo: calc.monthly.promotionalPrice,
+          savings: calc.monthly.savings,
+        },
+        quarterly: {
+          original: calc.quarterly.originalPrice,
+          promo: calc.quarterly.promotionalPrice,
+          savings: calc.quarterly.savings,
+        },
+      },
+    };
+  });
 
   return res.status(200).json({ success: true, data });
 }

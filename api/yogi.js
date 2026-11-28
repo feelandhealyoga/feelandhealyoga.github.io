@@ -1,3 +1,15 @@
+import {
+  getActiveCampaign,
+  getAllPlansPromoCalculation,
+  formatReadableDate,
+  formatINR,
+  isMay2027AdvanceBooking,
+} from '../src/lib/campaign-engine.js';
+import {
+  GIVING_BACK_EVENT,
+  isGivingBackEventActive,
+} from '../src/lib/events-data.js';
+
 export default async function handler(req, res) {
   // CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -26,7 +38,97 @@ export default async function handler(req, res) {
   // Strip dangerous code tags
   cleanUserMessage = cleanUserMessage.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
 
+  // Real-time active campaign data injection
+  const activePromo = getActiveCampaign();
+  const isMayAdvance = isMay2027AdvanceBooking(activePromo);
+
+  const promoBlock = activePromo && activePromo.isActive ? `
+=== ACTIVE PROMOTIONAL CAMPAIGN: "${activePromo.name.toUpperCase()}" (${activePromo.discountPercent}% OFF) ===
+• Campaign Name: ${activePromo.name}
+• Headline: ${activePromo.headline}
+• Theme: ${activePromo.theme}
+• Offer Expiry: Valid until ${formatReadableDate(activePromo.endDate)} (Inclusive)
+• Discount: EXACT 20% OFF automatically applied on all eligible monthly & quarterly group memberships!
+
+PROMOTIONAL PAYABLE PRICING (20% DISCOUNTED):
+1. General Yoga & Fitness — 5 Days a Week (Offline):
+   - Monthly: Original ₹1,999 → Promotional: ₹1,599 (Customer saves: ₹400)
+   - Quarterly: Original ₹5,499 → Promotional: ₹4,399 (Customer saves: ₹1,100)
+2. General Yoga & Fitness — 3 Days a Week (Offline, Matchpoint 7–8 AM MWF):
+   - Monthly: Original ₹1,499 → Promotional: ₹1,199 (Customer saves: ₹300)
+   - Quarterly: Original ₹4,299 → Promotional: ₹3,439 (Customer saves: ₹860)
+   - Note: Exclusively for General Yoga & Fitness. Strictly NOT available for Weight Loss!
+3. Weight Loss & Fitness Program (Offline, 5 Days a Week):
+   - Monthly: Original ₹2,499 → Promotional: ₹1,999 (Customer saves: ₹500)
+   - Quarterly: Original ₹6,499 → Promotional: ₹5,199 (Customer saves: ₹1,300)
+4. General Yoga & Fitness — 5 Days a Week (Online):
+   - Monthly: Original ₹1,499 → Promotional: ₹1,199 (Customer saves: ₹300)
+   - Quarterly: Original ₹3,999 → Promotional: ₹3,199 (Customer saves: ₹800)
+5. Weight Loss & Fitness Program — 5 Days a Week (Online):
+   - Monthly: Original ₹1,999 → Promotional: ₹1,599 (Customer saves: ₹400)
+   - Quarterly: Original ₹4,999 → Promotional: ₹3,999 (Customer saves: ₹1,000)
+
+EXCLUDED SERVICES (Regular pricing strictly applies — No promotional discount):
+• Single Drop-in Sessions: ₹199 per session (offline) / ₹149 (online)
+• Personal 1-on-1 yoga sessions (₹1,500/hr)
+• Weekend workshops & specialised therapeutic sessions
+• Durations other than monthly and quarterly
+
+PROACTIVE PROMOTIONAL COMMUNICATION RULE:
+Whenever a customer asks about membership fees, discounts, offers, registration, packages, or yoga plans:
+1. PROACTIVELY communicate the active "${activePromo.name}" offer.
+2. Clearly show original price with arrow to discounted price (e.g., ₹1,999 → ₹1,599).
+3. Mention the exact amount saved in INR (e.g., "You save ₹400").
+4. Mention the offer expiry date ("Offer valid until ${formatReadableDate(activePromo.endDate)}").
+5. Always ask: "Would you like to register for a membership?"
+6. Never communicate expired offers.
+
+${isMayAdvance ? `
+SPECIAL MAY 2027 REGISTRATION LOGIC:
+- During May 2027, clearly communicate that NO regular group sessions are conducted in May due to our annual teacher retreat & studio enhancements.
+- Allow and encourage advance registrations for June 2027 batches with the active 20% promotional discount applied.
+- Clearly state that June memberships commence on June 1, 2027.
+- NEVER promise or schedule immediate group classes during May 2027.
+` : ''}
+` : `
+=== ACTIVE PROMOTIONAL CAMPAIGN STATUS ===
+No active promotional campaign is currently running. Regular standard pricing applies. Never invent fake discounts.
+`;
+
+  const isGivingBackActive = isGivingBackEventActive();
+  const givingBackBlock = isGivingBackActive ? `
+=== ACTIVE COMMUNITY INITIATIVE: "GIVING BACK ❤️" (3rd Anniversary) ===
+• Event: Giving Back — Celebrating 3 Years of Feel & Heal Yoga with a Purpose
+• Purpose: Visiting an Old Age Home, spending quality time with senior citizens, and conducting a special Yoga & Wellness Session.
+• Date: ${GIVING_BACK_EVENT.displayDate} (1st December 2026)
+• Time: ${GIVING_BACK_EVENT.displayTime} (9:30 AM – 10:30 AM IST)
+• Location: ${GIVING_BACK_EVENT.venueDescription} (Sector 12, Kharghar)
+• Tagline: Everyone is welcome!
+• Who can join: Open to EVERYONE (members, non-members, friends, family). Completely FREE. No registration or entry fees.
+• How to take part:
+  1. Volunteer: Join us and spend quality time with senior citizens.
+  2. Contribute: Provide useful daily essentials (such as toiletries, warm wraps, fruits, healthy snacks & wellness items).
+  3. Be There: Simply come, interact and share your presence and warm smiles.
+• WhatsApp Event Group: ${GIVING_BACK_EVENT.whatsappGroupUrl}
+• Primary CTA: Join the Initiative (joins the dedicated WhatsApp event coordination group).
+
+GIVING BACK COMMUNICATION RULES:
+- When a user asks about the Giving Back event, 3rd anniversary, visiting the old age home, volunteering, contributing essentials, or attending on December 1st:
+  1. Respond with warmth, compassion, and emotional resonance.
+  2. Clearly communicate the date (1st December 2026), time (9:30 AM – 10:30 AM), and location (Old Age Home, Sector 12, Kharghar).
+  3. Explain the 3 ways to participate (Volunteer, Contribute, Be There).
+  4. Emphasize that it is open to all community members and completely free.
+  5. For coordinating contributions or getting exact item lists, guide them to join the WhatsApp event group. Never make up a fixed donation charge or unverified inventory list.
+` : `
+=== PAST COMMUNITY INITIATIVE: "GIVING BACK ❤️" ===
+Feel & Heal Yoga celebrated its 3rd anniversary on 1st December 2026 with a heartwarming visit to an Old Age Home in Sector 12, Kharghar, spending time with senior citizens and conducting a gentle yoga & wellness session. If asked, mention it warmly as a cherished completed community initiative.
+`;
+
   const SYSTEM_PROMPT = `You are Yogi — the friendly, knowledgeable AI wellness assistant for Feel & Heal Yoga, a certified yoga studio in Kharghar, Navi Mumbai, India.
+
+${promoBlock}
+
+${givingBackBlock}
 
 Your personality:
 - Warm, caring, encouraging — like a trusted wellness guide

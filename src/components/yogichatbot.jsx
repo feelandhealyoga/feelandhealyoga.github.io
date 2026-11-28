@@ -1,5 +1,16 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import "./yogichatbot.css";
+import {
+  getActiveCampaign,
+  formatReadableDate,
+  formatINR,
+  isMay2027AdvanceBooking,
+} from "@/lib/campaign-engine";
+import {
+  GIVING_BACK_EVENT,
+  isGivingBackEventActive,
+  buildGivingBackWhatsAppUrl,
+} from "@/lib/events-data";
 
 const WA = "919920155875";
 const waUrl = (msg) =>
@@ -46,46 +57,46 @@ const KB = {
   pricing_offline: `🏠 **Offline Membership Plans (In-Studio, Kharghar):**
 
 🌿 **General Yoga & Fitness – 5 Days/Week:**
-• Monthly: **₹1,999**
-• Quarterly: **₹5,499** *(Save ₹498)* ⭐
-• Single Drop-in: **₹199**
+• Monthly: ~~₹1,999~~ → **₹1,599** *(20% OFF · Save ₹400)*
+• Quarterly: ~~₹5,499~~ → **₹4,399** *(20% OFF · Save ₹1,100)* ⭐
+• Single Drop-in: **₹199** *(Regular Rate · Excluded from promo)*
 
 🌿 **General Yoga & Fitness – 3 Days/Week (Mon, Wed, Fri):**
-• Monthly: **₹1,499**
-• Quarterly: **₹4,299** *(Save ₹198)*
+• Monthly: ~~₹1,499~~ → **₹1,199** *(20% OFF · Save ₹300)*
+• Quarterly: ~~₹4,299~~ → **₹3,439** *(20% OFF · Save ₹860)*
 • Single Drop-in: **₹199**
 *(Active at Matchpoint Sector 5 · 7–8 AM MWF. Exclusively for General Yoga).*
 
 🔥 **Weight Loss & Fitness Program (5 Days/Week):**
-• Monthly: **₹2,499**
-• Quarterly: **₹6,499** *(Save ₹998)* ⭐
+• Monthly: ~~₹2,499~~ → **₹1,999** *(20% OFF · Save ₹500)*
+• Quarterly: ~~₹6,499~~ → **₹5,199** *(20% OFF · Save ₹1,300)* ⭐
 • Single Drop-in: **₹199**
-*(Includes structured yoga, bodyweight workouts, diet chart & weekly tracking).*
+*(Includes structured yoga, bodyweight workouts, personalised diet chart & progress monitoring).*
 
-🎁 **Referral Discount:** Additional ₹500 off when joining through a member referral (verified by admin)!`,
+🎁 **Referral Discount:** Additional ₹500 off upon admin verification!`,
 
   pricing_online: `🌐 **Online Membership Plans (Live Interactive):**
 
 🌿 **General Yoga & Fitness – 5 Days/Week:**
-• Monthly: **₹1,499**
-• Quarterly: **₹3,999** *(Save ₹498)* ⭐
+• Monthly: ~~₹1,499~~ → **₹1,199** *(20% OFF · Save ₹300)*
+• Quarterly: ~~₹3,999~~ → **₹3,199** *(20% OFF · Save ₹800)* ⭐
 • Single Drop-in: **₹149**
 
 🔥 **Weight Loss & Fitness Program (5 Days/Week):**
-• Monthly: **₹1,999**
-• Quarterly: **₹4,999** *(Save ₹998)* ⭐
+• Monthly: ~~₹1,999~~ → **₹1,599** *(20% OFF · Save ₹400)*
+• Quarterly: ~~₹4,999~~ → **₹3,999** *(20% OFF · Save ₹1,000)* ⭐
 • Single Drop-in: **₹149**
 *(Includes yoga & functional workouts, diet chart & progress monitoring).*
 
-🎁 **Referral Discount:** Additional ₹500 off when joining through a member referral (verified by admin)!`,
+🎁 **Referral Discount:** Additional ₹500 off when joining through a member referral!`,
 
-  pricing_compare: `We maintain crystal clear, verified pricing:
-• **Offline General Yoga:** ₹1,999/mo (5 days) or ₹1,499/mo (3 days)
-• **Offline Weight Loss:** ₹2,499/mo (5 days only)
-• **Online General Yoga:** ₹1,499/mo (5 days)
-• **Online Weight Loss:** ₹1,999/mo (5 days)
+  pricing_compare: `We maintain crystal clear, verified promotional pricing (20% OFF active):
+• **Offline General Yoga:** ~~₹1,999~~ → **₹1,599/mo** (5 days) or ~~₹1,499~~ → **₹1,199/mo** (3 days)
+• **Offline Weight Loss:** ~~₹2,499~~ → **₹1,999/mo** (5 days only)
+• **Online General Yoga:** ~~₹1,499~~ → **₹1,199/mo** (5 days)
+• **Online Weight Loss:** ~~₹1,999~~ → **₹1,599/mo** (5 days)
 
-⭐ Choosing **Quarterly** saves you between ₹198 and ₹998 automatically! Plus ₹500 referral discount upon admin verification.`,
+⭐ Choosing **Quarterly** saves you between ₹800 and ₹1,300 with the 20% promotional offer! Plus ₹500 referral discount upon admin verification.`,
 
   which_plan: `Great question! 🌿 Here is how to choose:
 • **For daily fitness & stress release:** General Yoga (5 Days/Wk)
@@ -144,6 +155,31 @@ const RETREAT_INFO = {
 };
 
 const intents = [
+  {
+    id: "giving_back",
+    keys: [
+      "giving back", "old age home", "anniversary", "3 years", "volunteer",
+      "contribute", "senior citizen", "senior citizens", "1st december",
+      "1 december", "december event", "anniversary event", "charity",
+      "community visit", "kharghar sector 12", "sector 12 event",
+      "giving back ❤️", "old age", "be there", "attend event"
+    ],
+    answer: () => {
+      const active = isGivingBackEventActive();
+      if (!active) {
+        return `🌿 **Giving Back Community Initiative**\n\nOn 1st December 2026, Feel & Heal Yoga celebrated its 3rd anniversary with a heartwarming visit to an Old Age Home in Sector 12, Kharghar — sharing smiles, companionship and yoga with senior citizens.\n\nStay tuned for our upcoming community events! 🙏`;
+      }
+      return `❤️ **Giving Back — 3 Years of Feel & Heal Yoga**\n\nTo celebrate our 3rd anniversary, we are visiting an **Old Age Home in Sector 12, Kharghar** on **1st December 2026 (9:30 AM – 10:30 AM)** to spend meaningful time with senior citizens and conduct a gentle Yoga & Wellness session.\n\n🌿 **How you can take part:**\n• **Volunteer:** Join us and spend quality time with senior citizens.\n• **Contribute:** Provide useful daily essentials.\n• **Be There:** Simply come, interact and share your warmth.\n\n*Everyone is welcome — completely free and open to all!* 🙏`;
+    },
+    chips: [
+      "🙋 I Want to Volunteer",
+      "🎁 I Want to Contribute",
+      "❤️ I Want to Attend",
+      "📋 Event Details",
+      "💬 Join WhatsApp Group",
+    ],
+    noLead: true,
+  },
   {
     id: "retreat",
     keys: ["retreat", "karjat", "mindfulness retreat", "1 night", "one night", "november retreat", "october retreat", "camp", "getaway", "weekend retreat", "nature retreat", "28 november", "29 november", "24 october", "25 october", "register interest", "register retreat"],
@@ -212,9 +248,14 @@ const intents = [
   },
   {
     id: "pricing",
-    keys: ["fee", "price", "cost", "charge", "rate", "how much", "package", "offer", "fees", "monthly", "payment", "plan", "plans", "membership", "subscription"],
-    answer: () => KB.pricing_compare,
-    chips: ["🏠 Offline Plans", "🌐 Online Plans", "🎁 Referral Discount", "🌿 Request Preferred Batch"],
+    keys: ["fee", "price", "cost", "charge", "rate", "how much", "package", "offer", "fees", "monthly", "payment", "plan", "plans", "membership", "subscription", "discount", "promo", "promotional", "20%", "anniversary"],
+    answer: () => {
+      const activePromo = getActiveCampaign();
+      if (!activePromo) return KB.pricing_compare;
+      const isMay = isMay2027AdvanceBooking(activePromo);
+      return `🎉 **${activePromo.headline}**\n\nCelebrate with an exclusive **${activePromo.discountPercent}% OFF** on eligible group yoga memberships!\n\n🌿 **General Yoga & Fitness — 5 Days a Week:**\n• Monthly: ~~₹1,999~~ → **₹1,599** *(Save ₹400)*\n• Quarterly: ~~₹5,499~~ → **₹4,399** *(Save ₹1,100)* ⭐\n\n🌿 **General Yoga & Fitness — 3 Days a Week (MWF):**\n• Monthly: ~~₹1,499~~ → **₹1,199** *(Save ₹300)*\n• Quarterly: ~~₹4,299~~ → **₹3,439** *(Save ₹860)*\n*(Active at Matchpoint Kharghar 7–8 AM)*\n\n🔥 **Weight Loss & Fitness Program:**\n• Monthly: ~~₹2,499~~ → **₹1,999** *(Save ₹500)*\n• Quarterly: ~~₹6,499~~ → **₹5,199** *(Save ₹1,300)* ⭐\n\n🌐 **Online Live Studio:** Starting at just **₹1,199/month**!\n\n⏳ Offer valid until **${formatReadableDate(activePromo.endDate)}**.\n${isMay ? '🗓️ Advance registration for June 2027 batch. Regular sessions commence June 1, 2027.\n' : ''}\nWould you like to register for a membership with this 20% discount? 🙏`;
+    },
+    chips: ["🎉 View 20% OFF Offer", "🏠 Offline Plans", "🌐 Online Plans", "🎁 Referral Discount", "🌿 Request Preferred Batch"],
   },
   {
     id: "referral",
@@ -462,6 +503,10 @@ const CHIP_MAP = {
   "🏠 offline plans": "pricing_offline",
   "🌐 online plans": "pricing_online",
   "🎁 referral discount": "referral",
+  "🎉 view 20% off offer": "__promo_popup__",
+  "🎉 20% off offer": "__promo_popup__",
+  "20% off offer": "__promo_popup__",
+  "view offer": "__promo_popup__",
   "🌿 request preferred batch": "__preferred_batch_modal__",
   "request preferred batch": "__preferred_batch_modal__",
   "3️⃣ request preferred batch 🌿": "__preferred_batch_modal__",
@@ -475,6 +520,21 @@ const CHIP_MAP = {
   "👫 couple plans": "couple pricing",
   "👫 couple plan": "couple pricing",
   "👨‍👩‍👧 family plan": "family pricing",
+  "🙋 i want to volunteer": "__giving_back_volunteer__",
+  "i want to volunteer": "__giving_back_volunteer__",
+  "volunteer": "__giving_back_volunteer__",
+  "🎁 i want to contribute": "__giving_back_contribute__",
+  "i want to contribute": "__giving_back_contribute__",
+  "contribute": "__giving_back_contribute__",
+  "❤️ i want to attend": "__giving_back_attend__",
+  "i want to attend": "__giving_back_attend__",
+  "attend": "__giving_back_attend__",
+  "📋 event details": "__giving_back_modal__",
+  "event details": "__giving_back_modal__",
+  "💬 join whatsapp group": "__giving_back_wa_group__",
+  "join whatsapp group": "__giving_back_wa_group__",
+  "giving back": "giving back",
+  "giving back ❤️": "giving back",
 };
 
 /* ── Smart Intent Engine ─────────────────────────────────────────── */
@@ -619,6 +679,59 @@ export default function YogiChatbot() {
   }, [messages, typing]);
 
   useEffect(() => { if (open) setUnread(0); }, [open]);
+
+  // Proactive Giving Back event announcement on open (once per session if active)
+  useEffect(() => {
+    if (!open) return;
+    if (typeof window === "undefined") return;
+    if (isGivingBackEventActive()) {
+      const alreadyAnnounced = sessionStorage.getItem("fhy_chat_announced_giving_back");
+      if (!alreadyAnnounced) {
+        sessionStorage.setItem("fhy_chat_announced_giving_back", "true");
+        setTimeout(() => {
+          botReply(
+            `❤️ **Let's Give Back Together!**\n\nFeel & Heal Yoga is celebrating 3 wonderful years by bringing smiles, companionship and wellness to senior citizens.\n\n📅 **Date:** ${GIVING_BACK_EVENT.displayDate}\n🕘 **Time:** ${GIVING_BACK_EVENT.displayTime}\n📍 **Location:** ${GIVING_BACK_EVENT.venueDescription}\n\nWould you like to be part of this meaningful initiative? 🌿`,
+            400
+          );
+          setTimeout(() => {
+            setChips([
+              "🙋 I Want to Volunteer",
+              "🎁 I Want to Contribute",
+              "❤️ I Want to Attend",
+              "📋 Event Details",
+              "💬 Join WhatsApp Group",
+              "🏠 Main Menu",
+            ]);
+          }, 1200);
+        }, 500);
+      }
+    }
+  }, [open, botReply]);
+
+  // Listen for open-yogi-giving-back
+  useEffect(() => {
+    const handler = () => {
+      setOpen(true);
+      setUnread(0);
+      setTimeout(() => {
+        botReply(
+          `❤️ **Giving Back — 3 Years of Feel & Heal Yoga**\n\nWe are visiting an **Old Age Home in Sector 12, Kharghar** on **1st December 2026 (9:30 AM – 10:30 AM)** to spend meaningful time with senior citizens and conduct a gentle Yoga & Wellness session.\n\n🌿 **How you can take part:**\n• **Volunteer:** Join us and spend quality time with senior citizens.\n• **Contribute:** Provide useful daily essentials.\n• **Be There:** Simply come, interact and share your warmth.\n\n*Everyone is welcome — completely free and open to all!* 🙏`,
+          300
+        );
+        setTimeout(() => {
+          setChips([
+            "🙋 I Want to Volunteer",
+            "🎁 I Want to Contribute",
+            "❤️ I Want to Attend",
+            "📋 Event Details",
+            "💬 Join WhatsApp Group",
+          ]);
+        }, 800);
+      }, 350);
+    };
+    window.addEventListener("open-yogi-giving-back", handler);
+    return () => window.removeEventListener("open-yogi-giving-back", handler);
+  }, [botReply]);
 
   // Listen for Book Free Trial button in hero/nav
   useEffect(() => {
@@ -1176,6 +1289,82 @@ export default function YogiChatbot() {
       window.dispatchEvent(new CustomEvent("open-preferred-batch-modal"));
       setTimeout(() => {
         setChips(["🏠 Main Menu", "🍯 Book Free Trial", "💬 WhatsApp"]);
+      }, 1000);
+      return;
+    }
+    if (mapped === "__promo_popup__") {
+      botReply("Opening our **Active 20% OFF Promotional Offer**! ✨\n\nEnjoy guaranteed celebratory pricing across all eligible group yoga memberships.", 400);
+      window.dispatchEvent(new CustomEvent("open-promotional-popup"));
+      setTimeout(() => {
+        setChips(["🏠 Main Menu", "🍯 Book Free Trial", "💬 WhatsApp"]);
+      }, 1000);
+      return;
+    }
+    if (mapped === "__giving_back_volunteer__") {
+      botReply(
+        `Thank you for your warm heart! ❤️\n\nVolunteering and spending quality time with our seniors is the most priceless gift. We'll be interacting, sharing stories, and conducting gentle wellness sessions together.\n\nTap below to join our official WhatsApp coordination group:`,
+        400
+      );
+      setTimeout(() => {
+        addSpecial("wa", {
+          text: "💬 Join WhatsApp Volunteer Group",
+          url: GIVING_BACK_EVENT.whatsappGroupUrl || buildGivingBackWhatsAppUrl("volunteer"),
+        });
+        setChips(["🎁 I Want to Contribute", "📋 Event Details", "🏠 Main Menu"]);
+      }, 1200);
+      return;
+    }
+    if (mapped === "__giving_back_contribute__") {
+      botReply(
+        `Thank you so much! 🎁\n\nWe are gathering useful daily essentials (such as toiletries, warm wraps, fruits, healthy treats & wellness items) for the senior citizens.\n\nTap below to coordinate contributions with our team:`,
+        400
+      );
+      setTimeout(() => {
+        addSpecial("wa", {
+          text: "💬 Coordinate Contribution on WhatsApp",
+          url: GIVING_BACK_EVENT.whatsappGroupUrl || buildGivingBackWhatsAppUrl("contribute"),
+        });
+        setChips(["🙋 I Want to Volunteer", "📋 Event Details", "🏠 Main Menu"]);
+      }, 1200);
+      return;
+    }
+    if (mapped === "__giving_back_attend__") {
+      botReply(
+        `We would love to have you there! ❤️\n\nSimply coming, interacting, and sharing your time and warmth brings so much joy to the elderly residents. Everyone is welcome — members, friends and family.\n\nTap below to join the WhatsApp group for location and timing updates:`,
+        400
+      );
+      setTimeout(() => {
+        addSpecial("wa", {
+          text: "💬 Join Event WhatsApp Group",
+          url: GIVING_BACK_EVENT.whatsappGroupUrl || buildGivingBackWhatsAppUrl("attend"),
+        });
+        setChips(["📋 Event Details", "🏠 Main Menu"]);
+      }, 1200);
+      return;
+    }
+    if (mapped === "__giving_back_modal__") {
+      botReply("Opening the **Giving Back** event announcement! ❤️\n\nHere are all the details about our 3rd Anniversary Old Age Home visit in Sector 12, Kharghar.", 350);
+      window.dispatchEvent(new CustomEvent("open-giving-back-modal"));
+      setTimeout(() => {
+        setChips(["🙋 I Want to Volunteer", "🎁 I Want to Contribute", "💬 Join WhatsApp Group", "🏠 Main Menu"]);
+      }, 1000);
+      return;
+    }
+    if (mapped === "__giving_back_wa_group__") {
+      botReply("Taking you to the official WhatsApp event group! 🌿", 300);
+      window.open(GIVING_BACK_EVENT.whatsappGroupUrl || buildGivingBackWhatsAppUrl(), "_blank", "noopener,noreferrer");
+      setTimeout(() => {
+        setChips(["🏠 Main Menu", "🍯 Book Free Trial"]);
+      }, 1000);
+      return;
+    }
+
+    /* ── Intent Engine: Instant match for Giving Back ── */
+    const matchedIntent = findBestIntent(lower);
+    if (matchedIntent && matchedIntent.id === "giving_back") {
+      botReply(matchedIntent.answer(), 400);
+      setTimeout(() => {
+        setChips(matchedIntent.chips);
       }, 1000);
       return;
     }

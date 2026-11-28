@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import {
   MEMBERSHIP_PLANS,
@@ -10,8 +10,15 @@ import {
   BRAND_TAGLINE,
   type MembershipPlan,
 } from "@/lib/membership-data";
+import {
+  getActiveCampaign,
+  getPlanPromoCalculation,
+  formatINR,
+  formatReadableDate,
+  type Campaign,
+} from "@/lib/campaign-engine";
 import { PreferredBatchModal } from "./PreferredBatchModal";
-import { MapPin, Calendar, Clock, Check, Sparkles, Gift, ArrowRight, MessageSquare } from "lucide-react";
+import { MapPin, Calendar, Clock, Check, Sparkles, Gift, ArrowRight, MessageSquare, AlertCircle } from "lucide-react";
 
 const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const waLink = (text: string) =>
@@ -24,6 +31,22 @@ export const ScheduleSection = () => {
   const [selectedProgram, setSelectedProgram] = useState<"all" | "general_yoga" | "weight_loss">("all");
   const [selectedLocation, setSelectedLocation] = useState<string>("all");
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
+  const [campaign, setCampaign] = useState<Campaign | null>(() => {
+    if (typeof window !== "undefined") {
+      const testDate = localStorage.getItem("fhy_admin_test_date");
+      return getActiveCampaign(testDate || undefined);
+    }
+    return getActiveCampaign();
+  });
+
+  useEffect(() => {
+    const handleStorage = () => {
+      const testDate = localStorage.getItem("fhy_admin_test_date");
+      setCampaign(getActiveCampaign(testDate || undefined));
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   // Filter plans by mode and selected program
   const filteredPlans = MEMBERSHIP_PLANS.filter(p => {
@@ -58,6 +81,53 @@ export const ScheduleSection = () => {
             {BRAND_TAGLINE}
           </p>
         </div>
+
+        {/* ── Active Promotional Campaign Banner ── */}
+        {campaign && campaign.isActive && (
+          <div
+            className="mb-10 p-5 sm:p-6 rounded-3xl text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-5 border border-amber-300/40 relative overflow-hidden"
+            style={{ background: campaign.visual.gradient }}
+          >
+            <div className="flex items-start sm:items-center gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 font-black flex items-center justify-center flex-shrink-0 text-2xl shadow-md">
+                {campaign.visual.icon || "✨"}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full shadow-xs">
+                    {campaign.discountPercent}% OFF ACTIVE
+                  </span>
+                  <span className="text-xs text-emerald-200">
+                    Valid till {formatReadableDate(campaign.endDate)}
+                  </span>
+                </div>
+                <h3
+                  className="text-lg sm:text-xl font-bold mt-1 text-white"
+                  style={{ fontFamily: "'Playfair Display', serif" }}
+                >
+                  {campaign.headline}
+                </h3>
+                <p className="text-xs sm:text-sm text-emerald-100/90 mt-0.5 leading-relaxed max-w-2xl">
+                  {campaign.message}
+                </p>
+                {campaign.isAdvanceRegistration && (
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-black/30 border border-amber-400/40 px-3 py-1 rounded-xl">
+                    <AlertCircle size={14} className="text-amber-400" />
+                    Advance June Booking: No regular sessions in May due to retreat. Commences {campaign.commencementDate || "June 1, 2027"}.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-promotional-popup"))}
+              className="flex-shrink-0 w-full sm:w-auto px-6 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition-all shadow-md hover:shadow-lg cursor-pointer text-center"
+            >
+              View Offer Details
+            </button>
+          </div>
+        )}
 
         {/* ── Main Category Switcher: Group Memberships vs 1-on-1 ── */}
         <div className="flex justify-center gap-2 mb-10 flex-wrap">
@@ -179,9 +249,13 @@ export const ScheduleSection = () => {
             {/* ── Membership Pricing Cards Grid ── */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 items-stretch">
               {filteredPlans.map(plan => {
-                const price = duration === "quarterly" ? plan.quarterlyPrice : plan.monthlyPrice;
-                const savings = duration === "quarterly" ? plan.quarterlySavings : 0;
-                const perMonthInQuarter = Math.round(plan.quarterlyPrice / 3);
+                const promo = getPlanPromoCalculation(plan, campaign);
+                const isPromoEligible = promo.isEligible;
+                const originalPrice = duration === "quarterly" ? promo.quarterly.originalPrice : promo.monthly.originalPrice;
+                const promoPrice = duration === "quarterly" ? promo.quarterly.promotionalPrice : promo.monthly.promotionalPrice;
+                const promoSavings = duration === "quarterly" ? promo.quarterly.savings : promo.monthly.savings;
+                const regularQuarterlySavings = duration === "quarterly" ? plan.quarterlySavings : 0;
+                const perMonthInQuarter = Math.round(promoPrice / 3);
 
                 return (
                   <div
@@ -227,34 +301,72 @@ export const ScheduleSection = () => {
 
                       {/* Pricing block */}
                       <div className="my-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-                            {fmt(price)}
-                          </span>
-                          <span className="text-xs text-slate-500 font-medium">
-                            / {duration === "quarterly" ? "3 months" : "month"}
-                          </span>
-                        </div>
-
-                        {duration === "quarterly" ? (
-                          <div className="mt-2 text-xs">
-                            <span className="text-slate-600 font-medium">
-                              Effective {fmt(perMonthInQuarter)}/month
-                            </span>{" "}
-                            ·{" "}
-                            <span className="font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
-                              Save {fmt(savings)}
-                            </span>
+                        {isPromoEligible ? (
+                          <div>
+                            <div className="flex items-center gap-2 mb-1 flex-wrap">
+                              <span className="text-sm font-semibold text-slate-400 line-through">
+                                {fmt(originalPrice)}
+                              </span>
+                              <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full shadow-2xs">
+                                20% OFF
+                              </span>
+                              {campaign && (
+                                <span className="text-[10px] text-emerald-700 font-bold truncate">
+                                  {campaign.name}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-3xl sm:text-4xl font-extrabold text-emerald-950">
+                                {fmt(promoPrice)}
+                              </span>
+                              <span className="text-xs text-slate-500 font-medium">
+                                / {duration === "quarterly" ? "3 months" : "month"}
+                              </span>
+                            </div>
+                            <div className="mt-2 text-xs font-bold text-amber-800 bg-amber-100/70 px-2.5 py-1 rounded-lg border border-amber-200">
+                              🎉 You Save {fmt(promoSavings)} in INR!
+                            </div>
+                            {duration === "quarterly" && (
+                              <div className="mt-1 text-[11px] text-slate-500">
+                                Effective {fmt(perMonthInQuarter)}/month
+                              </div>
+                            )}
                           </div>
                         ) : (
-                          <div className="mt-2 text-xs text-slate-500">
-                            Or choose <strong>Quarterly</strong> to save up to {fmt(plan.quarterlySavings)}!
+                          <div>
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                                {fmt(originalPrice)}
+                              </span>
+                              <span className="text-xs text-slate-500 font-medium">
+                                / {duration === "quarterly" ? "3 months" : "month"}
+                              </span>
+                            </div>
+                            {duration === "quarterly" ? (
+                              <div className="mt-2 text-xs">
+                                <span className="text-slate-600 font-medium">
+                                  Effective {fmt(perMonthInQuarter)}/month
+                                </span>{" "}
+                                ·{" "}
+                                <span className="font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+                                  Save {fmt(regularQuarterlySavings)}
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="mt-2 text-xs text-slate-500">
+                                Or choose <strong>Quarterly</strong> to save up to {fmt(plan.quarterlySavings)}!
+                              </div>
+                            )}
                           </div>
                         )}
 
                         <div className="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
                           <span>Single Drop-in Session:</span>
-                          <span className="font-bold text-slate-800">{fmt(plan.dropInPrice)} / class</span>
+                          <span className="font-bold text-slate-800">
+                            {fmt(plan.dropInPrice)} / class{" "}
+                            <span className="text-[10px] text-slate-400 font-normal">(Excluded from promo)</span>
+                          </span>
                         </div>
                       </div>
 
@@ -275,16 +387,22 @@ export const ScheduleSection = () => {
                     <div className="space-y-2 pt-2">
                       <a
                         href={waLink(
-                          `Namaste Team Feel & Heal Yoga! 🙏 I am interested in enrolling in the ${plan.name} (${duration.toUpperCase()} plan: ${fmt(price)}). Can you share batch availability and admission details?`
+                          isPromoEligible && campaign
+                            ? `Namaste Team Feel & Heal Yoga! 🙏 I want to claim the ${campaign.name} (20% OFF) for ${plan.name} (${duration.toUpperCase()} plan: original ${fmt(originalPrice)}, discounted to ${fmt(promoPrice)}, saving ${fmt(promoSavings)}). Can you share batch availability?`
+                            : `Namaste Team Feel & Heal Yoga! 🙏 I am interested in enrolling in the ${plan.name} (${duration.toUpperCase()} plan: ${fmt(originalPrice)}). Can you share batch availability and admission details?`
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full py-3 px-4 rounded-full font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-md cursor-pointer"
                         style={{
-                          background: "linear-gradient(135deg,hsl(145,45%,34%),hsl(160,42%,44%))",
+                          background: isPromoEligible
+                            ? "linear-gradient(135deg, hsl(38, 90%, 48%), hsl(25, 95%, 48%))"
+                            : "linear-gradient(135deg,hsl(145,45%,34%),hsl(160,42%,44%))",
+                          color: isPromoEligible ? "#0f172a" : "#ffffff",
                         }}
                       >
-                        <MessageSquare size={15} /> Enquire on WhatsApp
+                        <MessageSquare size={15} />
+                        {isPromoEligible ? "JOIN NOW WITH 20% OFF" : "Enquire on WhatsApp"}
                       </a>
 
                       <a

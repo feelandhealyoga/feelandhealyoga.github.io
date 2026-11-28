@@ -27,11 +27,15 @@ export const RetreatBanner = () => {
   const openRetreatsYogi = () => {
     window.dispatchEvent(new CustomEvent("open-yogi-retreat"));
     // analytics
-    try { (window as any).gtag?.("event", "retreat_yogi_opened", { event_category: "retreat" }); } catch (_) {}
+    try { (window as any).gtag?.("event", "retreat_yogi_opened", { event_category: "retreat" }); } catch (_) {
+      // Ignore analytics errors
+    }
   };
 
   const trackExplore = () => {
-    try { (window as any).gtag?.("event", "retreat_explore_clicked", { event_category: "retreat" }); } catch (_) {}
+    try { (window as any).gtag?.("event", "retreat_explore_clicked", { event_category: "retreat" }); } catch (_) {
+      // Ignore analytics errors
+    }
   };
 
   return (

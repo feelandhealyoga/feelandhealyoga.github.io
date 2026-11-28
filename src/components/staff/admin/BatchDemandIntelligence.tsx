@@ -102,7 +102,9 @@ export function BatchDemandIntelligence() {
         body: JSON.stringify({ action: "update_status", enquiryId, newStatus }),
       });
       showToast(`Status updated to "${STATUS_OPTIONS.find(s => s.value === newStatus)?.label}"`);
-    } catch (_) {}
+    } catch (_) {
+      // Ignore network errors in local dev
+    }
   };
 
   const handleApproveBatch = async (rec: BatchRecommendation) => {
@@ -132,7 +134,9 @@ export function BatchDemandIntelligence() {
       });
       setShowConfig(false);
       showToast("Demand thresholds updated successfully!");
-    } catch (_) {}
+    } catch (_) {
+      // Ignore network errors in local dev
+    }
   };
 
   // CSV Export
