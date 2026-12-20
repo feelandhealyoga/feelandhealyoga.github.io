@@ -51,7 +51,7 @@ export const PreferredBatchModal = ({
     phone: "",
     email: "",
     mode: initialMode,
-    location: initialLocation || "Matchpoint, Sector 5, Kharghar",
+    location: initialLocation || "Sector 7, Kharghar",
     program: initialProgram || "General Yoga & Fitness",
     frequency: "5_days" as "5_days" | "3_days",
     days: ["Mon", "Wed", "Fri"],
@@ -281,7 +281,7 @@ export const PreferredBatchModal = ({
                             : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                         }`}
                       >
-                        {m === "offline" ? "📍 Offline Studio" : "🌐 Online Live"}
+                        {m === "offline" ? "📍 Offline Kharghar" : "🌐 Online Live"}
                       </button>
                     ))}
                   </div>

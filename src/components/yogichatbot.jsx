@@ -33,74 +33,69 @@ const timeGreeting = () => {
 
 /* ── Knowledge Base ────────────────────────────────────────────── */
 const KB = {
-  timings: `🌅 **Offline Studio Batches:**
-• **Adhiraj Garden (Sec 5):** 6:00 – 7:00 AM, 8:00 – 9:00 AM, 7:30 – 8:30 PM (Mon – Fri)
-• **Matchpoint (Sec 5 - NEW):** 7:00 – 8:00 AM (Mon, Wed, Fri · General Yoga & Fitness)
+  timings: `🌅 **Offline Kharghar Batches:**
+• **Adhiraj Garden, Kharghar:** 6:00 – 7:00 AM, 8:00 – 9:00 AM, 7:30 – 8:30 PM (5 Days / Week)
+• **Sector 7, Kharghar Batch:** 7:00 – 8:00 AM (3 Days / Week · General Yoga & Fitness)
 
-🌐 **Online Live Batches (Mon – Fri):**
+🌐 **Online Live Batches (5 Days / Week):**
 • 6:00 – 7:00 AM
 • 8:00 – 9:00 AM
 • 7:30 – 8:30 PM
 
 *Need custom timings? You can also submit a "Request Your Preferred Batch"!* 🌿`,
 
-  location: `📍 **Offline Studio Locations:**
+  location: `📍 **Offline Kharghar Locations:**
 1. **Club House, Adhiraj Garden:** Sector 5, Kharghar, Navi Mumbai – 410210
-2. **Matchpoint Studio (New):** Sector 5, Kharghar, Navi Mumbai (Active MWF 7:00–8:00 AM batch)
+2. **Sector 7, Kharghar:** Active 7:00 – 8:00 AM batch
 
-🌐 **Online Live Studio:** Join live interactive classes from anywhere in the world!`,
+🌐 **Online Live Classes:** Join live interactive classes from anywhere in the world!`,
 
-  about: `Feel & Heal Yoga is a certified yoga studio based in Kharghar, Navi Mumbai.\n\nOur teacher **Priyanka** specialises in **Hatha Yoga, Vinyasa Flow, Pranayama**, and therapeutic yoga — with a holistic focus on healing, mindfulness, and personal transformation.\n\nWith small intimate batch sizes and a caring approach, every student gets genuine personal attention. 🙏`,
+  about: `Feel & Heal Yoga is a certified yoga centre based in Kharghar, Navi Mumbai.\n\nOur teacher **Priyanka** specialises in **Hatha Yoga, Vinyasa Flow, Pranayama**, and therapeutic yoga — with a holistic focus on healing, mindfulness, and personal transformation.\n\nWith small intimate batch sizes and a caring approach, every student gets genuine personal attention. 🙏`,
 
   free_trial: `Absolutely! 🎉 We offer a **FREE trial class** so you can experience the vibe before committing.\n\nNo strings attached — just show up with an open mind! 🌿\n\nTap below to send us a WhatsApp message and our team will confirm your free trial slot within minutes. ✅`,
 
-  pricing_offline: `🏠 **Offline Membership Plans (In-Studio, Kharghar):**
+  pricing_offline: `🏠 **Offline Membership Plans (Kharghar):**
 
 🌿 **General Yoga & Fitness – 5 Days/Week:**
-• Monthly: ~~₹1,999~~ → **₹1,599** *(20% OFF · Save ₹400)*
-• Quarterly: ~~₹5,499~~ → **₹4,399** *(20% OFF · Save ₹1,100)* ⭐
-• Single Drop-in: **₹199** *(Regular Rate · Excluded from promo)*
-
-🌿 **General Yoga & Fitness – 3 Days/Week (Mon, Wed, Fri):**
-• Monthly: ~~₹1,499~~ → **₹1,199** *(20% OFF · Save ₹300)*
-• Quarterly: ~~₹4,299~~ → **₹3,439** *(20% OFF · Save ₹860)*
+• Monthly: **₹1,999**
+• Quarterly: **₹5,499** *(Save ₹498)*
 • Single Drop-in: **₹199**
-*(Active at Matchpoint Sector 5 · 7–8 AM MWF. Exclusively for General Yoga).*
+
+🌿 **General Yoga & Fitness – 3 Days/Week:**
+• Monthly: **₹1,499**
+• Quarterly: **₹4,299** *(Save ₹198)*
+• Single Drop-in: **₹199**
+*(Active at Sector 7, Kharghar · 7–8 AM. Exclusively for General Yoga).*
 
 🔥 **Weight Loss & Fitness Program (5 Days/Week):**
-• Monthly: ~~₹2,499~~ → **₹1,999** *(20% OFF · Save ₹500)*
-• Quarterly: ~~₹6,499~~ → **₹5,199** *(20% OFF · Save ₹1,300)* ⭐
+• Monthly: **₹2,499**
+• Quarterly: **₹6,499** *(Save ₹998)*
 • Single Drop-in: **₹199**
-*(Includes structured yoga, bodyweight workouts, personalised diet chart & progress monitoring).*
-
-🎁 **Referral Discount:** Additional ₹500 off upon admin verification!`,
+*(Includes structured yoga, bodyweight workouts, personalised diet chart & progress monitoring).*`,
 
   pricing_online: `🌐 **Online Membership Plans (Live Interactive):**
 
 🌿 **General Yoga & Fitness – 5 Days/Week:**
-• Monthly: ~~₹1,499~~ → **₹1,199** *(20% OFF · Save ₹300)*
-• Quarterly: ~~₹3,999~~ → **₹3,199** *(20% OFF · Save ₹800)* ⭐
+• Monthly: **₹1,499**
+• Quarterly: **₹3,999** *(Save ₹498)*
 • Single Drop-in: **₹149**
 
 🔥 **Weight Loss & Fitness Program (5 Days/Week):**
-• Monthly: ~~₹1,999~~ → **₹1,599** *(20% OFF · Save ₹400)*
-• Quarterly: ~~₹4,999~~ → **₹3,999** *(20% OFF · Save ₹1,000)* ⭐
+• Monthly: **₹1,999**
+• Quarterly: **₹4,999** *(Save ₹998)*
 • Single Drop-in: **₹149**
-*(Includes yoga & functional workouts, diet chart & progress monitoring).*
+*(Includes yoga & functional workouts, diet chart & progress monitoring).*`,
 
-🎁 **Referral Discount:** Additional ₹500 off when joining through a member referral!`,
-
-  pricing_compare: `We maintain crystal clear, verified promotional pricing (20% OFF active):
-• **Offline General Yoga:** ~~₹1,999~~ → **₹1,599/mo** (5 days) or ~~₹1,499~~ → **₹1,199/mo** (3 days)
-• **Offline Weight Loss:** ~~₹2,499~~ → **₹1,999/mo** (5 days only)
-• **Online General Yoga:** ~~₹1,499~~ → **₹1,199/mo** (5 days)
-• **Online Weight Loss:** ~~₹1,999~~ → **₹1,599/mo** (5 days)
-
-⭐ Choosing **Quarterly** saves you between ₹800 and ₹1,300 with the 20% promotional offer! Plus ₹500 referral discount upon admin verification.`,
+  pricing_compare: `Here are our current membership plans:
+• **Offline General Yoga (5 days):** ₹1,999/mo · Quarterly **₹5,499**
+• **Offline General Yoga (3 days):** ₹1,499/mo · Quarterly **₹4,299**
+• **Offline Weight Loss (5 days):** ₹2,499/mo · Quarterly **₹6,499**
+• **Online General Yoga (5 days):** ₹1,499/mo · Quarterly **₹3,999**
+• **Online Weight Loss (5 days):** ₹1,999/mo · Quarterly **₹4,999**`,
 
   which_plan: `Great question! 🌿 Here is how to choose:
 • **For daily fitness & stress release:** General Yoga (5 Days/Wk)
-• **For busy schedules:** General Yoga 3 Days/Wk at Matchpoint Kharghar (MWF 7–8 AM)
+• **For busy schedules:** General Yoga 3 Days/Wk at Sector 7, Kharghar (7–8 AM)
 • **For dedicated body transformation & fat loss:** Weight Loss & Fitness Program (5 Days/Wk with diet chart)
 • **Online vs Offline:** Offline if you're in Kharghar; Online if you travel or prefer home practice.
 
@@ -115,7 +110,7 @@ Members joining through a referral receive an **additional ₹500 discount**!
 If our current schedules don't fit your daily routine, you can submit your preferred yoga timings and days!
 We collect community preferences to introduce new batches based on demand in Kharghar and Online.`,
 
-  online_offline: `We offer **both** — and you can switch anytime! 🌐📍\n\n• **Online**: Join via video call from anywhere in the world\n• **Offline**: In-person at our Kharghar studio\n\nLots of students mix both depending on their schedule. Very flexible!`,
+  online_offline: `We offer **both** — and you can switch anytime! 🌐📍\n\n• **Online**: Join via video call from anywhere in the world\n• **Offline**: In-person in Kharghar\n\nLots of students mix both depending on their schedule. Very flexible!`,
 
   what_to_bring: `For offline classes, just bring:\n• Comfortable, stretchable clothing\n• A water bottle\n• A yoga mat (optional — extras are available)\n• An open, curious mind 🧘\n\nNo special equipment needed. You're all set!`,
 
@@ -151,18 +146,17 @@ const intents = [
   {
     id: "giving_back",
     keys: [
-      "giving back", "old age home", "anniversary", "3 years", "volunteer",
-      "contribute", "senior citizen", "senior citizens", "1st december",
-      "1 december", "december event", "anniversary event", "charity",
+      "giving back", "old age home", "volunteer",
+      "contribute", "senior citizen", "senior citizens", "charity",
       "community visit", "kharghar sector 12", "sector 12 event",
       "giving back ❤️", "old age", "be there", "attend event"
     ],
     answer: () => {
       const active = isGivingBackEventActive();
       if (!active) {
-        return `🌿 **Giving Back Community Initiative**\n\nOn 1st December 2026, Feel & Heal Yoga celebrated its 3rd anniversary with a heartwarming visit to an Old Age Home in Sector 12, Kharghar — sharing smiles, companionship and yoga with senior citizens.\n\nStay tuned for our upcoming community events! 🙏`;
+        return `🌿 **Community & Charity Initiatives**\n\nFeel & Heal Yoga regularly conducts meaningful community activities, wellness initiatives, and charitable contributions — including visits to senior citizen homes in Kharghar.\n\nStay tuned for our upcoming community events! 🙏`;
       }
-      return `❤️ **Giving Back — 3 Years of Feel & Heal Yoga**\n\nTo celebrate our 3rd anniversary, we are visiting an **Old Age Home in Sector 12, Kharghar** on **1st December 2026 (9:30 AM – 10:30 AM)** to spend meaningful time with senior citizens and conduct a gentle Yoga & Wellness session.\n\n🌿 **How you can take part:**\n• **Volunteer:** Join us and spend quality time with senior citizens.\n• **Contribute:** Provide useful daily essentials.\n• **Be There:** Simply come, interact and share your warmth.\n\n*Everyone is welcome — completely free and open to all!* 🙏`;
+      return `❤️ **Giving Back — Community Initiative**\n\nWe are visiting an **Old Age Home in Sector 12, Kharghar** on **1st December 2026 (9:30 AM – 10:30 AM)** to spend meaningful time with senior citizens and conduct a gentle Yoga & Wellness session.\n\n🌿 **How you can take part:**\n• **Volunteer:** Join us and spend quality time with senior citizens.\n• **Contribute:** Provide useful daily essentials.\n• **Be There:** Simply come, interact and share your warmth.\n\n*Everyone is welcome — completely free and open to all!* 🙏`;
     },
     chips: [
       "🙋 I Want to Volunteer",
@@ -233,14 +227,14 @@ const intents = [
   },
   {
     id: "pricing",
-    keys: ["fee", "price", "cost", "charge", "rate", "how much", "package", "offer", "fees", "monthly", "payment", "plan", "plans", "membership", "subscription", "discount", "promo", "promotional", "20%", "anniversary"],
+    keys: ["fee", "price", "cost", "charge", "rate", "how much", "package", "offer", "fees", "monthly", "payment", "plan", "plans", "membership", "subscription", "discount", "promo", "promotional"],
     answer: () => {
       const activePromo = getActiveCampaign();
       if (!activePromo) return KB.pricing_compare;
       const isMay = isMay2027AdvanceBooking(activePromo);
-      return `🎉 **${activePromo.headline}**\n\nCelebrate with an exclusive **${activePromo.discountPercent}% OFF** on eligible group yoga memberships!\n\n🌿 **General Yoga & Fitness — 5 Days a Week:**\n• Monthly: ~~₹1,999~~ → **₹1,599** *(Save ₹400)*\n• Quarterly: ~~₹5,499~~ → **₹4,399** *(Save ₹1,100)* ⭐\n\n🌿 **General Yoga & Fitness — 3 Days a Week (MWF):**\n• Monthly: ~~₹1,499~~ → **₹1,199** *(Save ₹300)*\n• Quarterly: ~~₹4,299~~ → **₹3,439** *(Save ₹860)*\n*(Active at Matchpoint Kharghar 7–8 AM)*\n\n🔥 **Weight Loss & Fitness Program:**\n• Monthly: ~~₹2,499~~ → **₹1,999** *(Save ₹500)*\n• Quarterly: ~~₹6,499~~ → **₹5,199** *(Save ₹1,300)* ⭐\n\n🌐 **Online Live Studio:** Starting at just **₹1,199/month**!\n\n⏳ Offer valid until **${formatReadableDate(activePromo.endDate)}**.\n${isMay ? '🗓️ Advance registration for June 2027 batch. Regular sessions commence June 1, 2027.\n' : ''}\nWould you like to register for a membership with this 20% discount? 🙏`;
+      return `✨ **${activePromo.headline}**\n\nEnjoy **${activePromo.discountPercent}% OFF** on eligible group memberships!\n\n⏳ Offer valid until **${formatReadableDate(activePromo.endDate)}**.\n${isMay ? '🗓️ Advance registration for June 2027 batch. Regular sessions commence June 1, 2027.\n' : ''}\nWould you like to explore our offline or online plans? 🙏`;
     },
-    chips: ["🎉 View 20% OFF Offer", "🏠 Offline Plans", "🌐 Online Plans", "🎁 Referral Discount", "🌿 Request Preferred Batch"],
+    chips: ["🏠 Offline Plans", "🌐 Online Plans", "🌿 Request Preferred Batch"],
   },
   {
     id: "referral",
@@ -488,9 +482,9 @@ const CHIP_MAP = {
   "🏠 offline plans": "pricing_offline",
   "🌐 online plans": "pricing_online",
   "🎁 referral discount": "referral",
-  "🎉 view 20% off offer": "__promo_popup__",
-  "🎉 20% off offer": "__promo_popup__",
-  "20% off offer": "__promo_popup__",
+  "✨ view 15% off offer": "__promo_popup__",
+  "🎉 view 15% off offer": "__promo_popup__",
+  "15% off offer": "__promo_popup__",
   "view offer": "__promo_popup__",
   "🌿 request preferred batch": "__preferred_batch_modal__",
   "request preferred batch": "__preferred_batch_modal__",
@@ -700,7 +694,7 @@ export default function YogiChatbot() {
       setUnread(0);
       setTimeout(() => {
         botReply(
-          `❤️ **Giving Back — 3 Years of Feel & Heal Yoga**\n\nWe are visiting an **Old Age Home in Sector 12, Kharghar** on **1st December 2026 (9:30 AM – 10:30 AM)** to spend meaningful time with senior citizens and conduct a gentle Yoga & Wellness session.\n\n🌿 **How you can take part:**\n• **Volunteer:** Join us and spend quality time with senior citizens.\n• **Contribute:** Provide useful daily essentials.\n• **Be There:** Simply come, interact and share your warmth.\n\n*Everyone is welcome — completely free and open to all!* 🙏`,
+          `❤️ **Giving Back — Community Initiative**\n\nWe are visiting an **Old Age Home in Sector 12, Kharghar** on **1st December 2026 (9:30 AM – 10:30 AM)** to spend meaningful time with senior citizens and conduct a gentle Yoga & Wellness session.\n\n🌿 **How you can take part:**\n• **Volunteer:** Join us and spend quality time with senior citizens.\n• **Contribute:** Provide useful daily essentials.\n• **Be There:** Simply come, interact and share your warmth.\n\n*Everyone is welcome — completely free and open to all!* 🙏`,
           300
         );
         setTimeout(() => {
@@ -950,16 +944,15 @@ export default function YogiChatbot() {
       setPersonalInfo(p => ({ ...p, mode: val }));
       setPersonalStep("timing");
       const TIMING_CHIPS = [
-        "Mon–Fri, 6:00–7:00 AM",
-        "Mon–Fri, 7:00–8:00 AM",
-        "Mon–Fri, 8:00–9:00 AM",
-        "Mon–Fri, 10:00 AM–12:00 PM",
-        "Mon–Fri, 4:00–6:00 PM",
-        "Sat–Sun, Morning",
+        "6:00–7:00 AM",
+        "7:00–8:00 AM",
+        "8:00–9:00 AM",
+        "10:00 AM–12:00 PM",
+        "4:00–6:00 PM",
       ];
       setChips(TIMING_CHIPS);
       botReply(
-        `What are your **preferred days & timing**?\n\n⏰ *Personal sessions are available:*\n• Mon – Sat: 6:00 AM – 7:00 PM\n• No sessions after 7:00 PM\n\nTap a slot below or type your preferred timing 👇`,
+        `What is your **preferred timing**?\n\n⏰ *Personal sessions are available:*\n• 6:00 AM – 7:00 PM\n• No sessions after 7:00 PM\n\nTap a slot below or type your preferred timing 👇`,
         400
       );
       return;
@@ -982,16 +975,15 @@ export default function YogiChatbot() {
 
       if (isNightWord || isLatePM || sevenThirtyMatch || vagueLate) {
         const TIMING_CHIPS = [
-          "Mon–Fri, 6:00–7:00 AM",
-          "Mon–Fri, 7:00–8:00 AM",
-          "Mon–Fri, 8:00–9:00 AM",
-          "Mon–Fri, 10:00 AM–12:00 PM",
-          "Mon–Fri, 4:00–6:00 PM",
-          "Sat–Sun, Morning",
+          "6:00–7:00 AM",
+          "7:00–8:00 AM",
+          "8:00–9:00 AM",
+          "10:00 AM–12:00 PM",
+          "4:00–6:00 PM",
         ];
         setChips(TIMING_CHIPS);
         botReply(
-          `Sorry, we don't accept personal 1-to-1 session bookings after **7:00 PM**. 🙏\n\n⏰ *Available timings for personal sessions:*\n• Mon – Sat: **6:00 AM – 7:00 PM**\n\n_Our 7:30–8:30 PM slot is a group class only and is not available for personal sessions._\n\nCould you please choose a timing that works for you? 👇`,
+          `Sorry, we don't accept personal 1-to-1 session bookings after **7:00 PM**. 🙏\n\n⏰ *Available timings for personal sessions:*\n• **6:00 AM – 7:00 PM**\n\n_Our 7:30–8:30 PM slot is a group class only and is not available for personal sessions._\n\nCould you please choose a timing that works for you? 👇`,
           500
         );
         // Do NOT advance the step — re-ask
@@ -1004,15 +996,14 @@ export default function YogiChatbot() {
 
       if (isVague) {
         const TIMING_CHIPS = [
-          "Mon–Fri, 6:00–7:00 AM",
-          "Mon–Fri, 7:00–8:00 AM",
-          "Mon–Fri, 8:00–9:00 AM",
-          "Mon–Fri, 4:00–6:00 PM",
-          "Sat–Sun, Morning",
+          "6:00–7:00 AM",
+          "7:00–8:00 AM",
+          "8:00–9:00 AM",
+          "4:00–6:00 PM",
         ];
         setChips(TIMING_CHIPS);
         botReply(
-          `No worries! 😊 To help our team find you the right slot, could you share:\n\n• **Which days** work best? (e.g. Mon/Wed/Fri or weekdays)\n• **What time of day** do you prefer?\n\n⏰ *We're available Mon – Sat, 6:00 AM – 7:00 PM.*\n\nTap a slot below or type your preference 👇`,
+          `No worries! 😊 To help our team find you the right slot, could you share your preferred time of day?\n\n⏰ *We're available 6:00 AM – 7:00 PM.*\n\nTap a slot below or type your preference 👇`,
           450
         );
         return;
@@ -1119,7 +1110,7 @@ export default function YogiChatbot() {
         setMenuStage("main");
         setChips(["🏠 Offline Plans", "🌐 Online Plans", "🌿 Request Preferred Batch", "🍯 Book Free Trial"]);
         botReply(
-          `🌿 *Group Yoga Memberships & Active Batches*\n\nWe offer General Yoga & Fitness and Weight Loss programs with small, focused batches:\n\n📍 **Adhiraj Garden Studio (Sec 5, Kharghar - Mon to Fri):**\n• 6:00 – 7:00 AM\n• 8:00 – 9:00 AM\n• 7:30 – 8:30 PM\n\n📍 **Matchpoint Studio (Sec 5, Kharghar - Mon, Wed, Fri):**\n• 7:00 – 8:00 AM (General Yoga 3 Days/Wk: ₹1,499/mo)\n\n🌐 **Online Live Studio (Mon to Fri):**\n• 6:00 – 7:00 AM, 8:00 – 9:00 AM, 7:30 – 8:30 PM\n\nWhich format would you like to explore? 👇`,
+          `🌿 *Group Yoga Memberships & Active Batches*\n\nWe offer General Yoga & Fitness and Weight Loss programs with small, focused batches:\n\n📍 **Adhiraj Garden, Kharghar (5 Days / Week):**\n• 6:00 – 7:00 AM\n• 8:00 – 9:00 AM\n• 7:30 – 8:30 PM\n\n📍 **Sector 7, Kharghar Batch (3 Days / Week):**\n• 7:00 – 8:00 AM (General Yoga: ₹1,499/mo)\n\n🌐 **Online Live Classes (5 Days / Week):**\n• 6:00 – 7:00 AM, 8:00 – 9:00 AM, 7:30 – 8:30 PM\n\nWhich format would you like to explore? 👇`,
           500
         );
         return true;
@@ -1260,11 +1251,10 @@ export default function YogiChatbot() {
       return;
     }
     if (mapped === "__promo_popup__") {
-      botReply("Opening our **Active 20% OFF Promotional Offer**! ✨\n\nEnjoy guaranteed celebratory pricing across all eligible group yoga memberships.", 400);
-      window.dispatchEvent(new CustomEvent("open-promotional-popup"));
+      botReply(KB.pricing_compare, 400);
       setTimeout(() => {
-        setChips(["🏠 Main Menu", "🍯 Book Free Trial", "💬 WhatsApp"]);
-      }, 1000);
+        setChips(["🏠 Offline Plans", "🌐 Online Plans", "🍯 Book Free Trial"]);
+      }, 800);
       return;
     }
     if (mapped === "__giving_back_volunteer__") {
@@ -1310,7 +1300,7 @@ export default function YogiChatbot() {
       return;
     }
     if (mapped === "__giving_back_modal__") {
-      botReply("Opening the **Giving Back** event announcement! ❤️\n\nHere are all the details about our 3rd Anniversary Old Age Home visit in Sector 12, Kharghar.", 350);
+      botReply("Feel & Heal Yoga regularly organizes **Community & Charity Initiatives** in Kharghar! ❤️\n\nStay tuned or message us on WhatsApp to learn how to participate.", 350);
       window.dispatchEvent(new CustomEvent("open-giving-back-modal"));
       setTimeout(() => {
         setChips(["🙋 I Want to Volunteer", "🎁 I Want to Contribute", "💬 Join WhatsApp Group", "🏠 Main Menu"]);

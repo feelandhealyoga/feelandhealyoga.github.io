@@ -4,7 +4,7 @@ const reasons = [
   {
     icon: "🌍",
     title: "Online & Offline Both",
-    desc: "Join from the comfort of your home or attend in-person at our Kharghar studio. You decide what works best for you.",
+    desc: "Join from the comfort of your home or attend in-person in Kharghar. You decide what works best for you.",
     gradient: "from-[hsl(200,55%,96%)] to-[hsl(210,45%,94%)]",
     accent: "hsl(200,60%,48%)",
     border: "border-blue-200",
@@ -26,9 +26,9 @@ const reasons = [
     border: "border-orange-200",
   },
   {
-    icon: "👩",
-    title: "Women's Only Batch",
-    desc: "An exclusive 10–11 AM batch for women, creating a safe, supportive space to practice freely and comfortably.",
+    icon: "🤝",
+    title: "Community & Charity Initiatives",
+    desc: "Experience yoga beyond the mat through meaningful community activities, wellness initiatives and charitable contributions.",
     gradient: "from-[hsl(340,55%,96%)] to-[hsl(350,45%,94%)]",
     accent: "hsl(340,55%,52%)",
     border: "border-rose-200",

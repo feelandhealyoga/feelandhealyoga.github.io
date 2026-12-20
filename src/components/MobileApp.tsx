@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactElement } from "react";
 
 /* ─────────────────────────────────────
    LINKS & EVENTS
@@ -76,10 +76,10 @@ const allImages  = [...soloImages, ...groupImages];
 const youtubeIds = ["29PJnLn8xxU","9f8V18vKlbY","NY0STA5U1RQ","jgO2-SUE6Fw","rXBB5g1aixo","FoSUPzcJyB4"];
 
 const BATCHES = [
-  { short:"6 AM",    label:"Early Morning", time:"6:00 – 7:00 AM",  days:"Mon – Fri" },
-  { short:"7 AM",    label:"Matchpoint (Sec 5)", time:"7:00 – 8:00 AM", days:"Mon, Wed, Fri" },
-  { short:"8 AM",    label:"Morning",       time:"8:00 – 9:00 AM",  days:"Mon – Fri" },
-  { short:"7:30 PM", label:"Evening",       time:"7:30 – 8:30 PM",  days:"Mon – Fri" },
+  { short:"6 AM",    label:"Morning Batch", time:"6:00 – 7:00 AM",  days:"5 Days / Week" },
+  { short:"7 AM",    label:"Sector 7, Kharghar Batch", time:"7:00 – 8:00 AM", days:"3 Days / Week" },
+  { short:"8 AM",    label:"Morning Batch", time:"8:00 – 9:00 AM",  days:"5 Days / Week" },
+  { short:"7:30 PM", label:"Evening Batch", time:"7:30 – 8:30 PM",  days:"5 Days / Week" },
 ];
 
 const PROGRAMS = [
@@ -260,7 +260,7 @@ const BottomNav = ({ tab, setTab }: { tab:Tab; setTab:(t:Tab)=>void }) => (
 /* Segment tab button inside pill cluster */
 const SegTab = ({ id, label, active, setTab, icon }: {
   id: Tab; label: string; active: boolean;
-  setTab: (t:Tab)=>void; icon: JSX.Element;
+  setTab: (t:Tab)=>void; icon: ReactElement;
 }) => (
   <button
     onClick={() => setTab(id)}
@@ -363,8 +363,6 @@ const Topbar = ({ title, setMenu, setTab }: { title:string; setMenu:(v:boolean)=
    Hero (flex:1) + Yogi + Teacher strip + Book CTA
 ═════════════════════════════════════*/
 const HomeScreen = ({ setTab, setMenu }: { setTab:(t:Tab)=>void; setMenu:(v:boolean)=>void }) => {
-  const openGivingBackModal = () => window.dispatchEvent(new CustomEvent("open-giving-back-modal"));
-
   return (
     <div style={{ display:"flex", flexDirection:"column", background:"#0D1F17" }}>
 
@@ -511,60 +509,6 @@ const HomeScreen = ({ setTab, setMenu }: { setTab:(t:Tab)=>void; setMenu:(v:bool
       </section>
 
       {/* ══════════════════════════════
-          SECTION 3 — GIVING BACK ❤️
-      ══════════════════════════════ */}
-      <section style={{
-        background:"linear-gradient(135deg, #0D1F17 0%, #173F32 55%, #1C2E20 100%)",
-        padding:"48px 22px 44px", position:"relative", overflow:"hidden",
-      }}>
-        {/* Subtle dot texture */}
-        <div aria-hidden style={{ position:"absolute", inset:0, opacity:0.04,
-          backgroundImage:"radial-gradient(#C9A66B 1px, transparent 1px)",
-          backgroundSize:"26px 26px" }} />
-
-        <div style={{ position:"relative", zIndex:1 }}>
-          {/* Label */}
-          <div style={{ display:"inline-flex", alignItems:"center", gap:6,
-            background:"rgba(201,166,107,0.15)", border:"1px solid rgba(201,166,107,0.30)",
-            borderRadius:99, padding:"4px 12px", marginBottom:18 }}>
-            <span style={{ width:6, height:6, borderRadius:"50%", background:"#C9A66B",
-              display:"inline-block" }} />
-            <span style={{ fontSize:9, fontWeight:700, letterSpacing:"0.14em",
-              textTransform:"uppercase" as const, color:"#C9A66B" }}>Giving Back ❤️ · 1st Dec 2026</span>
-          </div>
-
-          <h2 style={{ fontFamily:"'Playfair Display',serif", fontSize:26, fontWeight:700,
-            color:"#F7F4EC", margin:"0 0 8px", lineHeight:1.2 }}>
-            Celebrating 3 Years<br/>
-            <em style={{ color:"#A8C5A0", fontStyle:"italic" }}>With a Purpose.</em>
-          </h2>
-          <p style={{ fontSize:12, color:"rgba(247,244,236,0.75)", margin:"0 0 6px", lineHeight:1.6 }}>
-            Visiting an Old Age Home, spending quality time with senior citizens, and conducting a special Yoga &amp; Wellness Session.
-          </p>
-          <p style={{ fontSize:12, color:"rgba(201,166,107,0.9)", margin:"0 0 20px", lineHeight:1.65, fontWeight:600 }}>
-            📍 Sector 12, Kharghar &nbsp;·&nbsp; 9:30 AM – 10:30 AM IST
-          </p>
-
-          {/* Activities / Ways to join */}
-          <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:24 }}>
-            {["🙋 Volunteer","🎁 Daily Essentials","❤️ Be There","🧘 Yoga Session","🌸 Free for All"].map(a => (
-              <span key={a} style={{ fontSize:10, color:"rgba(247,244,236,0.85)",
-                background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)",
-                borderRadius:99, padding:"4px 10px" }}>{a}</span>
-            ))}
-          </div>
-
-          <button onClick={openGivingBackModal} className="fh-tap" style={{
-            width:"100%", padding:"14px", borderRadius:99, border:"none", cursor:"pointer",
-            background:"linear-gradient(135deg, #C9A66B, #B8924F)",
-            color:"#173F32", fontSize:14, fontWeight:700,
-            fontFamily:"'Inter',sans-serif", letterSpacing:"0.03em",
-            boxShadow:"0 6px 24px rgba(201,166,107,0.35)",
-          } as any}>Join the Initiative →</button>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════
           SECTION 4 — MEET YOGI AI
       ══════════════════════════════ */}
       <section style={{ background:"#F7F4EC", padding:"48px 22px 44px" }}>
@@ -634,7 +578,7 @@ const HomeScreen = ({ setTab, setMenu }: { setTab:(t:Tab)=>void; setMenu:(v:bool
         } as any}>🌿 Book Your Free Trial</button>
 
         <p style={{ fontSize:10, color:"rgba(247,244,236,0.30)", marginTop:16, lineHeight:1.6 }}>
-          Online &amp; Offline · Kharghar, Navi Mumbai<br/>Mon – Fri · 6 AM – 8:30 PM
+          Online &amp; Offline · Kharghar, Navi Mumbai<br/>6 AM – 8:30 PM
         </p>
       </section>
 
@@ -1003,7 +947,7 @@ const AboutScreen = ({ setMenu, setTab }: { setMenu:(v:boolean)=>void; setTab:(t
       <div style={{ marginTop:16, display:"flex", alignItems:"flex-start", gap:10, padding:"14px", borderRadius:10, background:T.white, border:`1px solid ${T.border}` }}>
         <span style={{ fontSize:18, flexShrink:0 }}>📍</span>
         <div>
-          <p style={{ fontWeight:700, fontSize:12, color:T.ink, margin:"0 0 2px" }}>Studio</p>
+          <p style={{ fontWeight:700, fontSize:12, color:T.ink, margin:"0 0 2px" }}>Kharghar</p>
           <p style={{ color:T.muted, fontSize:12, margin:0, lineHeight:1.55 }}>
             Adhiraj Garden, Sector 5,<br/>Kharghar, Navi Mumbai – 410210
           </p>

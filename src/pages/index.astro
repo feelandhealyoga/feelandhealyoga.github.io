@@ -15,11 +15,8 @@ import { MapSection } from "../components/MapSection";
 import { ContactSection } from "../components/ContactSection";
 import { TrialPopup } from "../components/TrialPopup";
 import { PreferredBatchModal } from "../components/PreferredBatchModal";
-import { PromotionalPopup } from "../components/PromotionalPopup";
 import { PremiumBackground } from "../components/PremiumBackground";
 import { MobileApp } from "../components/MobileApp";
-import { RetreatBanner as GivingBackBanner } from "../components/RetreatBanner";
-import { EventAnnouncementModal } from "../components/EventAnnouncementModal";
 import YogiChatbot from "../components/yogichatbot.jsx";
 import "../index.css";
 ---
@@ -163,11 +160,6 @@ import "../index.css";
     <!-- Mobile app shell (phones & tablets only) -->
     <MobileApp client:load />
 
-    <!-- Giving Back event banner: visible on mobile too -->
-    <div class="md:hidden">
-      <GivingBackBanner client:load />
-    </div>
-
     <!-- Desktop: background (hidden on mobile) -->
     <div class="hidden md:block">
       <PremiumBackground client:load />
@@ -176,7 +168,6 @@ import "../index.css";
     <!-- Desktop: full page content (hidden on mobile) -->
     <main class="hidden md:block">
       <HeroSection client:load />
-      <GivingBackBanner client:load />
       <AboutSection client:load />
       <InstructorSection client:load />
       <ExperienceSection client:load />
@@ -270,8 +261,6 @@ import "../index.css";
     </main>
 
     <TrialPopup client:load />
-    <PromotionalPopup client:load />
-    <EventAnnouncementModal client:load />
     <PreferredBatchModal client:load isOpen={false} onClose={() => {}} />
     <YogiChatbot client:load />
   </body>

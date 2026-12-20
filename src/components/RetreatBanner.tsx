@@ -73,7 +73,7 @@ export const RetreatBanner = () => {
                 GIVING BACK ❤️
               </span>
               <span className="text-xs text-white/60 font-medium">
-                Celebrating 3 Years with a Purpose
+                Community Initiative
               </span>
             </div>
 

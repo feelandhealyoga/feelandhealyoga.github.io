@@ -160,7 +160,7 @@ export const ScheduleSection = () => {
 
         {activeTab === "group" && (
           <div>
-            {/* ── Mode Switcher: Offline Studio vs Online Studio ── */}
+            {/* ── Mode Switcher: Offline Kharghar vs Online Live ── */}
             <div className="bg-white/90 p-2 rounded-2xl border border-[hsl(38,25%,86%)] shadow-sm max-w-md mx-auto mb-8 flex gap-2">
               <button
                 type="button"
@@ -175,7 +175,7 @@ export const ScheduleSection = () => {
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 )}
               >
-                <MapPin size={15} /> Offline Kharghar Studio
+                <MapPin size={15} /> Offline Kharghar
               </button>
               <button
                 type="button"
@@ -250,10 +250,11 @@ export const ScheduleSection = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 items-stretch">
               {filteredPlans.map(plan => {
                 const promo = getPlanPromoCalculation(plan, campaign);
-                const isPromoEligible = promo.isEligible;
+                const durationSavings = duration === "quarterly" ? promo.quarterly.savings : promo.monthly.savings;
+                const isPromoEligible = promo.isEligible && durationSavings > 0;
                 const originalPrice = duration === "quarterly" ? promo.quarterly.originalPrice : promo.monthly.originalPrice;
                 const promoPrice = duration === "quarterly" ? promo.quarterly.promotionalPrice : promo.monthly.promotionalPrice;
-                const promoSavings = duration === "quarterly" ? promo.quarterly.savings : promo.monthly.savings;
+                const promoSavings = durationSavings;
                 const regularQuarterlySavings = duration === "quarterly" ? plan.quarterlySavings : 0;
                 const perMonthInQuarter = Math.round(promoPrice / 3);
 
@@ -282,7 +283,7 @@ export const ScheduleSection = () => {
                           {plan.frequencyLabel}
                         </span>
                         <span className="text-[11px] font-semibold text-slate-400">
-                          {plan.mode === "offline" ? "📍 In-Studio" : "🌐 Live Online"}
+                          {plan.mode === "offline" ? "📍 Kharghar" : "🌐 Live Online"}
                         </span>
                       </div>
 
@@ -308,7 +309,7 @@ export const ScheduleSection = () => {
                                 {fmt(originalPrice)}
                               </span>
                               <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full shadow-2xs">
-                                20% OFF
+                                {campaign?.discountPercent ?? 15}% OFF
                               </span>
                               {campaign && (
                                 <span className="text-[10px] text-emerald-700 font-bold truncate">
@@ -388,7 +389,7 @@ export const ScheduleSection = () => {
                       <a
                         href={waLink(
                           isPromoEligible && campaign
-                            ? `Namaste Team Feel & Heal Yoga! 🙏 I want to claim the ${campaign.name} (20% OFF) for ${plan.name} (${duration.toUpperCase()} plan: original ${fmt(originalPrice)}, discounted to ${fmt(promoPrice)}, saving ${fmt(promoSavings)}). Can you share batch availability?`
+                            ? `Namaste Team Feel & Heal Yoga! 🙏 I want to claim the ${campaign.name} (${campaign.discountPercent}% OFF) for ${plan.name} (${duration.toUpperCase()} plan: original ${fmt(originalPrice)}, discounted to ${fmt(promoPrice)}, saving ${fmt(promoSavings)}). Can you share batch availability?`
                             : `Namaste Team Feel & Heal Yoga! 🙏 I am interested in enrolling in the ${plan.name} (${duration.toUpperCase()} plan: ${fmt(originalPrice)}). Can you share batch availability and admission details?`
                         )}
                         target="_blank"
@@ -402,7 +403,7 @@ export const ScheduleSection = () => {
                         }}
                       >
                         <MessageSquare size={15} />
-                        {isPromoEligible ? "JOIN NOW WITH 20% OFF" : "Enquire on WhatsApp"}
+                        {isPromoEligible ? `CLAIM ${campaign?.discountPercent ?? 15}% OFF` : "Enquire on WhatsApp"}
                       </a>
 
                       <a
@@ -519,10 +520,6 @@ export const ScheduleSection = () => {
                           <span className="font-semibold text-slate-800">{batch.timing}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Calendar size={14} className="text-slate-400" />
-                          <span>{batch.days}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
                           <MapPin size={14} className="text-slate-400" />
                           <span className="truncate">{batch.locationName}</span>
                         </div>
@@ -538,7 +535,7 @@ export const ScheduleSection = () => {
 
                     <a
                       href={waLink(
-                        `Namaste! 🙏 I am interested in joining the ${batch.name} (${batch.timing}, ${batch.days}) at ${batch.locationName}. Please share slot availability.`
+                        `Namaste! 🙏 I am interested in joining the ${batch.name} (${batch.timing}) at ${batch.locationName}. Please share slot availability.`
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -632,7 +629,7 @@ const ONE_ON_ONE_PROGRAMS = [
 const OneOnOneSection = () => (
   <div>
     <p className="text-center text-sm text-[hsl(20,15%,44%)] italic mb-8 max-w-xl mx-auto">
-      Completely personalised sessions guided by certified teachers — timing is flexible and set by mutual convenience (Mon–Sat, 6:00 AM – 7:00 PM).
+      Completely personalised sessions guided by certified teachers — timing is flexible and set by mutual convenience (6:00 AM – 7:00 PM).
     </p>
 
     <div className="grid sm:grid-cols-2 gap-6">

@@ -137,15 +137,12 @@ export const EventAnnouncementModal = () => {
             />
           ) : null}
 
-          {/* Top Brand Pill & Anniversary Ribbon */}
+          {/* Top Brand Pill */}
           <div className="relative z-10 flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-emerald-100 border border-white/20">
               <span>🌿</span>
               <span>Feel &amp; Heal Yoga</span>
             </div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-xs">
-              <Sparkles size={11} /> 3rd Year
-            </span>
           </div>
 
           {/* Center Graphic / Warm Companionship Motif */}

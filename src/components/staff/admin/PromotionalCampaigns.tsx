@@ -408,7 +408,7 @@ export function AdminPromotionalCampaigns() {
                 />
               </div>
               <p style={{ fontSize: 11, color: '#475569', margin: '0 0 8px' }}>
-                When enabled, communicates that regular classes are paused (e.g. teacher retreat in May) and accepts advance bookings for the upcoming month at 20% OFF.
+                When enabled, communicates that regular classes are paused (e.g. teacher retreat in May) and accepts advance bookings for the upcoming month at 15% OFF.
               </p>
               {currentEditing.isAdvanceRegistration && (
                 <div>

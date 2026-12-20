@@ -15,9 +15,10 @@ export interface Campaign {
   message: string;
   startDate: string; // YYYY-MM-DD
   endDate: string;   // YYYY-MM-DD (Inclusive in Asia/Kolkata)
-  discountPercent: number; // default 20
+  discountPercent: number; // default 15
   isActive: boolean;
   eligiblePlans: string[]; // plan IDs
+  eligibleDurations?: ('monthly' | 'quarterly')[]; // optional restriction (e.g. quarterly only)
   excludedServices: string[];
   terms: string[];
   visual: {
@@ -66,60 +67,59 @@ export interface PlanPromoCalculation {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
-  // 1. November – December 2026: 4th Anniversary Celebration
+  // 1. November – December 2026: Disabled (anniversary promotion removed)
   {
-    id: 'campaign_4th_anniversary_2026',
-    name: '4th Anniversary Celebration',
-    headline: 'Celebrate Our 4th Anniversary — 20% OFF Group Yoga Memberships',
-    theme: '4th Anniversary Celebration & Year-End Wellness',
-    description: 'Celebrating 4 years of mindful transformations, inner peace, and healthy living at Feel & Heal Yoga.',
-    message: 'Celebrate 4 years of mindful transformations with Feel & Heal Yoga! Enjoy an exclusive 20% OFF on eligible group yoga memberships. Limited-time celebratory offer.',
+    id: 'campaign_year_end_2026',
+    name: 'Year-End Wellness 2026',
+    headline: 'Year-End Wellness Offer',
+    theme: 'Year-End Wellness',
+    description: 'Year-end wellness membership campaign.',
+    message: 'Enjoy our year-end wellness membership offer.',
     startDate: '2026-11-15',
     endDate: '2026-12-31',
-    discountPercent: 20,
-    isActive: true,
+    discountPercent: 15,
+    isActive: false,
     eligiblePlans: [
       'offline_general_5d',
-      'offline_general_3d',
       'offline_weightloss_5d',
-      'online_general_5d',
-      'online_weightloss_5d',
     ],
+    eligibleDurations: ['quarterly'],
     excludedServices: [
-      'Single Drop-in sessions (₹199 / ₹149)',
-      'Personal 1-on-1 private sessions',
-      'Specialised weekend therapy workshops',
-      'Memberships with durations other than Monthly or Quarterly',
+      'Online yoga memberships',
+      '3-days-a-week memberships',
+      'Monthly memberships',
+      'Single drop-in sessions, personal 1-on-1 sessions, and workshops',
     ],
     terms: [
-      'Applicable on all eligible Monthly and Quarterly group yoga memberships.',
-      'Promotional discount calculated as exactly 20% off regular membership fees.',
-      'Cannot be combined with other promotional coupons (Referral discounts verified separately by admin).',
-      'Single drop-in sessions, personal 1-to-1 training, and workshops are strictly excluded.',
-      'Valid for registrations completed on or before 31 December 2026.',
+      'Applicable only to offline yoga participants.',
+      'Applicable only to the 5-days-a-week programme.',
+      'Applicable only to quarterly (3-month) memberships.',
+      'Only one offer can be applied per membership.',
+      'Cannot be combined with other discounts or promotional offers.',
+      'Offer expires on 31 December 2026.',
     ],
     visual: {
       gradient: 'linear-gradient(135deg, hsl(145, 48%, 20%), hsl(160, 42%, 28%))',
-      accentColor: '#f59e0b',
-      badge: '🎉 4th Anniversary Special',
+      accentColor: '#c9a66b',
+      badge: 'Year-End Wellness',
       icon: '✨',
-      seasonName: 'Anniversary Celebration',
+      seasonName: 'Year-End Wellness',
     },
     registrationLink: OFFICIAL_REGISTRATION_URL,
-    notes: 'Primary promotional campaign for late 2026. Explicitly highlighted in Yogi AI examples.',
+    notes: 'Disabled: anniversary promotion removed per request.',
   },
 
   // 2. January 2027: New Year, New You
   {
     id: 'campaign_new_year_2027',
     name: 'New Year, New You 2027',
-    headline: 'Kickstart 2027 with 20% OFF Group Yoga Memberships',
+    headline: 'Kickstart 2027 with 15% OFF Group Yoga Memberships',
     theme: 'New Year Resolution & Mind-Body Transformation',
     description: 'Start 2027 with strength, calmness, and lifelong yogic discipline.',
-    message: 'Commit to your health, vitality, and peace of mind this New Year. Kickstart your transformation with an exclusive 20% promotional discount.',
+    message: 'Commit to your health, vitality, and peace of mind this New Year. Kickstart your transformation with an exclusive 15% promotional discount.',
     startDate: '2027-01-01',
     endDate: '2027-01-31',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -152,13 +152,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_valentines_2027',
     name: "Valentine's Self-Love & Wellness",
-    headline: 'Fall in Love with Wellness — 20% OFF This February',
+    headline: 'Fall in Love with Wellness — 15% OFF This February',
     theme: 'Self-Love, Compassion & Heart-Opening Flow',
     description: 'Honor your body, soothe your nervous system, and prioritize holistic self-care.',
-    message: 'Prioritise self-care and heart-opening yoga flows. Cultivate strength, calm, and inner love with special 20% celebratory pricing.',
+    message: 'Prioritise self-care and heart-opening yoga flows. Cultivate strength, calm, and inner love with special 15% celebratory pricing.',
     startDate: '2027-02-01',
     endDate: '2027-02-28',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -191,13 +191,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_spring_renewal_2027',
     name: 'Spring Renewal & Holi Wellness',
-    headline: 'Spring Renewal Offer — Rejuvenate with 20% OFF',
+    headline: 'Spring Renewal Offer — Rejuvenate with 15% OFF',
     theme: 'Spring Rejuvenation, Flexibility & Detox Flow',
     description: 'Shed winter stagnation and welcome the vibrancy of spring with renewing yoga practices.',
-    message: 'Awaken your vitality and shed winter stiffness with energized Vinyasa and restorative Hatha flows. Save 20% across all group memberships.',
+    message: 'Awaken your vitality and shed winter stiffness with energized Vinyasa and restorative Hatha flows. Save 15% across all group memberships.',
     startDate: '2027-03-01',
     endDate: '2027-03-31',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -226,13 +226,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_summer_vitality_2027',
     name: 'Summer Vitality & Mind-Body Detox',
-    headline: 'Beat the Heat & Boost Energy — 20% OFF Yoga Memberships',
+    headline: 'Beat the Heat & Boost Energy — 15% OFF Yoga Memberships',
     theme: 'Cooling Pranayama, Detox & Core Strength',
     description: 'Keep your energy vibrant and body light with cooling breathwork and soothing flows.',
-    message: 'Stay cool, balanced, and active with cooling breathwork, gut health yoga, and refreshing morning routines. Enjoy 20% OFF.',
+    message: 'Stay cool, balanced, and active with cooling breathwork, gut health yoga, and refreshing morning routines. Enjoy 15% OFF.',
     startDate: '2027-04-01',
     endDate: '2027-04-30',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -244,7 +244,7 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
     excludedServices: ['Single Drop-in sessions', 'Personal sessions', 'Workshops'],
     terms: [
       'Valid throughout April 2027.',
-      'Covers offline studio and live online group sessions.',
+      'Covers offline Kharghar and live online group sessions.',
       'Excluded from drop-in and private sessions.',
     ],
     visual: {
@@ -261,13 +261,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_may_advance_booking_2027',
     name: 'Summer Advance Booking (June Batch Early Bird)',
-    headline: 'June Advance Registration — 20% OFF Special Early Bird',
+    headline: 'June Advance Registration — 15% OFF Special Early Bird',
     theme: 'Teacher Retreat Break & Early Bird June Admissions',
-    description: 'Annual teacher retreat and maintenance month. No regular group classes conducted in May; secure your June spot early at 20% OFF!',
-    message: 'Please note: No regular group sessions are conducted in May 2027 due to teacher retreat and studio enhancements. Reserve your spot for June now with 20% OFF! Regular group sessions commence on June 1, 2027.',
+    description: 'Annual teacher retreat and maintenance month. No regular group classes conducted in May; secure your June spot early at 15% OFF!',
+    message: 'Please note: No regular group sessions are conducted in May 2027 due to teacher retreat and enhancements. Reserve your spot for June now with 15% OFF! Regular group sessions commence on June 1, 2027.',
     startDate: '2027-05-01',
     endDate: '2027-05-31',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -285,7 +285,7 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
       'IMPORTANT: No regular group sessions are conducted during May 2027.',
       'This promotion applies as an Advance Registration for June 2027 batches.',
       'Memberships will officially commence on 1 June 2027.',
-      'Enjoy the guaranteed 20% discount on June Monthly or Q2 Quarterly plans by registering in advance.',
+      'Enjoy the guaranteed 15% discount on June Monthly or Q2 Quarterly plans by registering in advance.',
       'Registration confirmation and batch timing locks are issued upon verification.',
     ],
     visual: {
@@ -298,20 +298,20 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
     registrationLink: OFFICIAL_REGISTRATION_URL,
     isAdvanceRegistration: true,
     commencementDate: 'June 1, 2027',
-    notes: 'Special May 2027 logic: Communicates that no regular group classes take place in May, permits advance registration for June, and applies the 20% discount.',
+    notes: 'Special May 2027 logic: Communicates that no regular group classes take place in May, permits advance registration for June, and applies the 15% discount.',
   },
 
   // 7. June 2027: International Yoga Day & Monsoon Welcome
   {
     id: 'campaign_yoga_day_2027',
     name: 'International Yoga Day & Monsoon Welcome',
-    headline: 'International Yoga Day Special — 20% OFF All Group Memberships',
+    headline: 'International Yoga Day Special — 15% OFF All Group Memberships',
     theme: 'Global Yoga Movement & Monsoon Recommencement',
     description: 'Celebrate World Yoga Day (June 21) and welcome the soothing monsoon freshness.',
-    message: 'Celebrate the spirit of yoga this June! Deepen your practice, build holistic fitness, and welcome the monsoons with 20% savings.',
+    message: 'Celebrate the spirit of yoga this June! Deepen your practice, build holistic fitness, and welcome the monsoons with 15% savings.',
     startDate: '2027-06-01',
     endDate: '2027-06-30',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -340,13 +340,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_monsoon_flow_2027',
     name: 'Monsoon Flow & Immunity Boost',
-    headline: 'Monsoon Wellness Flow — Strengthen Immunity with 20% OFF',
+    headline: 'Monsoon Wellness Flow — Strengthen Immunity with 15% OFF',
     theme: 'Joint Mobility, Respiratory Immunity & Warmth',
     description: 'Strengthen lung capacity, relieve rainy season joint aches, and stay energized.',
-    message: 'Nourish your respiratory system, joints, and immunity during the rains with therapeutic Hatha and guided Pranayama. 20% discount active.',
+    message: 'Nourish your respiratory system, joints, and immunity during the rains with therapeutic Hatha and guided Pranayama. 15% discount active.',
     startDate: '2027-07-01',
     endDate: '2027-07-31',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -374,13 +374,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_independence_2027',
     name: 'Freedom to Heal (Independence Special)',
-    headline: 'Freedom from Pain & Stress — 20% OFF Independence Special',
+    headline: 'Freedom from Pain & Stress — 15% OFF Independence Special',
     theme: 'Independence from Stiffness, Fatigue & Lifestyle Stress',
     description: 'Celebrate Independence Month by declaring freedom from body aches, sedentary stiffness, and anxiety.',
-    message: 'Liberate your body from stiffness and your mind from stress. Start feeling lighter, calmer, and freer this Independence month with 20% savings.',
+    message: 'Liberate your body from stiffness and your mind from stress. Start feeling lighter, calmer, and freer this Independence month with 15% savings.',
     startDate: '2027-08-01',
     endDate: '2027-08-31',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -408,13 +408,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_autumn_equinox_2027',
     name: 'Autumn Equinox & Harmony',
-    headline: 'Autumn Harmony — Find Balance with 20% OFF Memberships',
+    headline: 'Autumn Harmony — Find Balance with 15% OFF Memberships',
     theme: 'Centering, Core Stability & Seasonal Equilibrium',
     description: 'Balance day and night, effort and ease, with mindful equilibrium practices.',
-    message: 'Ground your energy and find physical stability with focused posture training, meditative stillness, and mindful balance. Save 20% today.',
+    message: 'Ground your energy and find physical stability with focused posture training, meditative stillness, and mindful balance. Save 15% today.',
     startDate: '2027-09-01',
     endDate: '2027-09-30',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -426,7 +426,7 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
     excludedServices: ['Single Drop-in sessions', 'Personal sessions', 'Workshops'],
     terms: [
       'Valid throughout September 2027.',
-      'Applies to group memberships in-studio and online.',
+      'Applies to group memberships in Kharghar and online.',
     ],
     visual: {
       gradient: 'linear-gradient(135deg, hsl(32, 45%, 24%), hsl(42, 40%, 30%))',
@@ -442,13 +442,13 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
   {
     id: 'campaign_navratri_festive_2027',
     name: 'Navratri & Festive Glow',
-    headline: 'Festive Radiance Offer — 20% OFF Group Yoga',
+    headline: 'Festive Radiance Offer — 15% OFF Group Yoga',
     theme: 'Shakti, Strength, Stamina & Festive Vitality',
     description: 'Build core strength, endurance, and joyful energy for the festive season.',
-    message: 'Energize your body and cultivate inner strength and glow during the auspicious festive season. Claim 20% OFF group memberships.',
+    message: 'Energize your body and cultivate inner strength and glow during the auspicious festive season. Claim 15% OFF group memberships.',
     startDate: '2027-10-01',
     endDate: '2027-10-31',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -472,17 +472,17 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
     registrationLink: OFFICIAL_REGISTRATION_URL,
   },
 
-  // 12. November – December 2027: Diwali & 5th Anniversary Grand Celebration
+  // 12. November – December 2027: Diwali Grand Celebration
   {
-    id: 'campaign_5th_anniversary_2027',
-    name: 'Diwali & 5th Anniversary Grand Celebration',
-    headline: 'Diwali & 5th Anniversary Celebration — 20% OFF Grand Offer',
-    theme: 'Half a Decade of Transformation & Festival of Lights',
-    description: 'Marking 5 incredible years of Feel & Heal Yoga! Celebrating health, community, and joy.',
-    message: 'Celebrate half a decade of wellness with Feel & Heal Yoga! Enjoy our biggest celebratory 20% discount on all group plans.',
+    id: 'campaign_diwali_2027',
+    name: 'Diwali Grand Celebration',
+    headline: 'Diwali Celebration — 15% OFF Grand Offer',
+    theme: 'Festival of Lights & Holistic Wellness',
+    description: 'Celebrating health, community, and joy at Feel & Heal Yoga.',
+    message: 'Celebrate the festival of lights with Feel & Heal Yoga! Enjoy a celebratory 15% discount on all group plans.',
     startDate: '2027-11-01',
     endDate: '2027-12-31',
-    discountPercent: 20,
+    discountPercent: 15,
     isActive: true,
     eligiblePlans: [
       'offline_general_5d',
@@ -494,15 +494,14 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
     excludedServices: ['Single Drop-in sessions', 'Personal sessions', 'Workshops'],
     terms: [
       'Valid from 01 November to 31 December 2027 inclusive.',
-      'Our landmark 5th Anniversary celebration offer.',
       'Excludes personal sessions, single drop-ins, and workshops.',
     ],
     visual: {
       gradient: 'linear-gradient(135deg, hsl(38, 70%, 22%), hsl(20, 60%, 24%))',
       accentColor: '#f59e0b',
-      badge: '👑 5th Anniversary Grand Offer',
+      badge: '👑 Diwali Grand Offer',
       icon: '🪔',
-      seasonName: '5th Anniversary & Diwali',
+      seasonName: 'Diwali Celebration',
     },
     registrationLink: OFFICIAL_REGISTRATION_URL,
   },
@@ -517,7 +516,7 @@ export const ALL_SCHEDULED_CAMPAIGNS: Campaign[] = [
  * Rule: Promotional Price = Math.round(originalPrice * (1 - discountPercent / 100))
  * Rounds to the nearest whole rupee in INR.
  */
-export function calculatePromotionalPrice(originalPrice: number, discountPercent: number = 20): number {
+export function calculatePromotionalPrice(originalPrice: number, discountPercent: number = 15): number {
   if (!originalPrice || originalPrice <= 0) return 0;
   if (!discountPercent || discountPercent <= 0) return originalPrice;
   const factor = 1 - discountPercent / 100;
@@ -591,14 +590,17 @@ export function getPlanPromoCalculation(
   campaign?: Campaign | null
 ): PlanPromoCalculation {
   const activePromo = campaign !== undefined ? campaign : getActiveCampaign();
-  const isEligible = Boolean(activePromo && activePromo.isActive && activePromo.eligiblePlans.includes(plan.id));
-  const discount = isEligible && activePromo ? activePromo.discountPercent : 0;
+  const isPlanEligible = Boolean(activePromo && activePromo.isActive && activePromo.eligiblePlans.includes(plan.id));
+  const allowedDurations = activePromo?.eligibleDurations;
+  const isMonthlyEligible = isPlanEligible && (!allowedDurations || allowedDurations.includes('monthly'));
+  const isQuarterlyEligible = isPlanEligible && (!allowedDurations || allowedDurations.includes('quarterly'));
+  const discount = isPlanEligible && activePromo ? activePromo.discountPercent : 0;
 
-  const monthlyPromo = isEligible ? calculatePromotionalPrice(plan.monthlyPrice, discount) : plan.monthlyPrice;
-  const monthlySavings = isEligible ? calculateCustomerSavings(plan.monthlyPrice, monthlyPromo) : 0;
+  const monthlyPromo = isMonthlyEligible ? calculatePromotionalPrice(plan.monthlyPrice, discount) : plan.monthlyPrice;
+  const monthlySavings = isMonthlyEligible ? calculateCustomerSavings(plan.monthlyPrice, monthlyPromo) : 0;
 
-  const quarterlyPromo = isEligible ? calculatePromotionalPrice(plan.quarterlyPrice, discount) : plan.quarterlyPrice;
-  const quarterlySavings = isEligible ? calculateCustomerSavings(plan.quarterlyPrice, quarterlyPromo) : 0;
+  const quarterlyPromo = isQuarterlyEligible ? calculatePromotionalPrice(plan.quarterlyPrice, discount) : plan.quarterlyPrice;
+  const quarterlySavings = isQuarterlyEligible ? calculateCustomerSavings(plan.quarterlyPrice, quarterlyPromo) : 0;
 
   return {
     planId: plan.id,
@@ -624,7 +626,7 @@ export function getPlanPromoCalculation(
       formattedSavings: formatINR(quarterlySavings),
     },
     dropInPrice: plan.dropInPrice, // Drop-in sessions are strictly excluded
-    isEligible,
+    isEligible: isMonthlyEligible || isQuarterlyEligible,
     isPopular: plan.isPopular,
   };
 }
@@ -648,7 +650,10 @@ export function getDynamicStartingPrice(campaign?: Campaign | null): number {
     return Math.min(...MEMBERSHIP_PLANS.map(p => p.monthlyPrice));
   }
   const calculations = getAllPlansPromoCalculation(activePromo).filter(c => c.isEligible);
-  if (calculations.length === 0) return 1199;
+  if (calculations.length === 0) return Math.min(...MEMBERSHIP_PLANS.map(p => p.monthlyPrice));
+  if (activePromo.eligibleDurations && !activePromo.eligibleDurations.includes('monthly')) {
+    return Math.min(...calculations.map(c => Math.round(c.quarterly.promotionalPrice / 3)));
+  }
   return Math.min(...calculations.map(c => c.monthly.promotionalPrice));
 }
 
@@ -685,16 +690,20 @@ export function buildPromotionalWhatsAppUrl(
 ): string {
   const calc = getPlanPromoCalculation(plan, campaign);
   const activePromo = campaign !== undefined ? campaign : getActiveCampaign();
-  const price = duration === 'quarterly' ? calc.quarterly.promotionalPrice : calc.monthly.promotionalPrice;
-  const original = duration === 'quarterly' ? calc.quarterly.originalPrice : calc.monthly.originalPrice;
-  const savings = duration === 'quarterly' ? calc.quarterly.savings : calc.monthly.savings;
+  const effectiveDuration =
+    activePromo?.eligibleDurations && !activePromo.eligibleDurations.includes(duration)
+      ? activePromo.eligibleDurations[0]
+      : duration;
+  const price = effectiveDuration === 'quarterly' ? calc.quarterly.promotionalPrice : calc.monthly.promotionalPrice;
+  const original = effectiveDuration === 'quarterly' ? calc.quarterly.originalPrice : calc.monthly.originalPrice;
+  const savings = effectiveDuration === 'quarterly' ? calc.quarterly.savings : calc.monthly.savings;
 
   let msg = `Namaste Feel & Heal Yoga! 🙏\n\n`;
 
   if (activePromo && calc.isEligible) {
     msg += `I would like to claim the *${activePromo.name} (${activePromo.discountPercent}% OFF)* offer:\n\n`;
     msg += `• *Program:* ${plan.name}\n`;
-    msg += `• *Duration:* ${duration.toUpperCase()} membership\n`;
+    msg += `• *Duration:* ${effectiveDuration.toUpperCase()} membership\n`;
     msg += `• *Original Price:* ~${formatINR(original)}~\n`;
     msg += `• *Promotional Price:* *${formatINR(price)}*\n`;
     msg += `• *Total Saved:* ${formatINR(savings)}\n`;

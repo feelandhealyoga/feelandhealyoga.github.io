@@ -23,7 +23,7 @@ ALL_SCHEDULED_CAMPAIGNS.forEach((c, idx) => {
   assert.ok(c.headline, `Campaign ${idx + 1} missing headline`);
   assert.ok(c.startDate, `Campaign ${idx + 1} missing startDate`);
   assert.ok(c.endDate, `Campaign ${idx + 1} missing endDate`);
-  assert.strictEqual(c.discountPercent, 20, `Campaign ${idx + 1} discount must be 20%`);
+  assert.strictEqual(c.discountPercent, 15, `Campaign ${idx + 1} discount must be 15%`);
   assert.ok(c.startDate <= c.endDate, `Campaign ${c.name} has invalid start/end dates`);
 });
 console.log('✅ All 12 scheduled campaigns exist and have complete metadata.\n');
@@ -31,7 +31,7 @@ console.log('✅ All 12 scheduled campaigns exist and have complete metadata.\n'
 // 2. Test All 12 Campaign Transitions by Calendar Date
 console.log('--- 2. Testing 12 Campaign Date Transitions ---');
 const dateMap = [
-  { date: '2026-11-28', expectedName: '4th Anniversary Celebration' },
+  { date: '2026-11-28', expectedName: null },
   { date: '2027-01-15', expectedName: 'New Year, New You 2027' },
   { date: '2027-02-14', expectedName: "Valentine's Self-Love & Wellness" },
   { date: '2027-03-15', expectedName: 'Spring Renewal & Holi Wellness' },
@@ -42,61 +42,68 @@ const dateMap = [
   { date: '2027-08-15', expectedName: 'Freedom to Heal (Independence Special)' },
   { date: '2027-09-22', expectedName: 'Autumn Equinox & Harmony' },
   { date: '2027-10-18', expectedName: 'Navratri & Festive Glow' },
-  { date: '2027-12-15', expectedName: 'Diwali & 5th Anniversary Grand Celebration' },
+  { date: '2027-12-15', expectedName: 'Diwali Grand Celebration' },
 ];
 
 dateMap.forEach(({ date, expectedName }) => {
   const active = getActiveCampaign(date);
-  assert.ok(active, `Failed to resolve active campaign for date ${date}`);
-  assert.strictEqual(active.name, expectedName, `Date ${date} expected "${expectedName}" but got "${active.name}"`);
-  console.log(`  ✓ ${date} -> "${active.name}" (${active.startDate} to ${active.endDate})`);
+  if (expectedName === null) {
+    assert.strictEqual(active, null, `Date ${date} expected no active campaign but got "${active?.name}"`);
+    console.log(`  ✓ ${date} -> none (anniversary campaign disabled)`);
+  } else {
+    assert.ok(active, `Failed to resolve active campaign for date ${date}`);
+    assert.strictEqual(active.name, expectedName, `Date ${date} expected "${expectedName}" but got "${active.name}"`);
+    console.log(`  ✓ ${date} -> "${active.name}" (${active.startDate} to ${active.endDate})`);
+  }
 });
 console.log('✅ All 12 date transitions verified correctly.\n');
 
 // 3. Test Pricing Calculations & Savings
 console.log('--- 3. Testing Exact Promotional Pricing & Savings ---');
-const annivCampaign = ALL_SCHEDULED_CAMPAIGNS[0];
+const annivCampaign = { ...ALL_SCHEDULED_CAMPAIGNS[0], isActive: true };
 const calculations = getAllPlansPromoCalculation(annivCampaign);
 
-// (A) General Yoga 5-Day Offline
+// (A) General Yoga 5-Day Offline (Quarterly eligible for 4th Year 15% OFF)
 const gen5dOffline = calculations.find(c => c.planId === 'offline_general_5d');
 assert.strictEqual(gen5dOffline.monthly.originalPrice, 1999);
-assert.strictEqual(gen5dOffline.monthly.promotionalPrice, 1599, '1999 * 0.8 must be 1599');
-assert.strictEqual(gen5dOffline.monthly.savings, 400, 'Customer saves 400 on monthly 5d');
+assert.strictEqual(gen5dOffline.monthly.promotionalPrice, 1999, 'Monthly must remain un-discounted for 4th Year offer');
+assert.strictEqual(gen5dOffline.monthly.savings, 0, 'Monthly savings must be 0');
 assert.strictEqual(gen5dOffline.quarterly.originalPrice, 5499);
-assert.strictEqual(gen5dOffline.quarterly.promotionalPrice, 4399, '5499 * 0.8 must be 4399');
-assert.strictEqual(gen5dOffline.quarterly.savings, 1100, 'Customer saves 1100 on quarterly 5d');
-console.log('  ✓ General Yoga 5-Day Offline: Monthly ₹1,999 -> ₹1,599 (Saves ₹400), Quarterly ₹5,499 -> ₹4,399 (Saves ₹1,100)');
+assert.strictEqual(gen5dOffline.quarterly.promotionalPrice, 4674, '5499 * 0.85 must be 4674');
+assert.strictEqual(gen5dOffline.quarterly.savings, 825, 'Customer saves 825 on quarterly 5d');
+console.log('  ✓ General Yoga 5-Day Offline: Monthly ₹1,999 (un-discounted), Quarterly ₹5,499 -> ₹4,674 (Saves ₹825)');
 
-// (B) General Yoga 3-Day Offline
+// (B) General Yoga 3-Day Offline (Excluded from 4th Year offer)
 const gen3dOffline = calculations.find(c => c.planId === 'offline_general_3d');
+assert.strictEqual(gen3dOffline.isEligible, false, '3-day plan must not be eligible for 4th Year offer');
 assert.strictEqual(gen3dOffline.monthly.originalPrice, 1499);
-assert.strictEqual(gen3dOffline.monthly.promotionalPrice, 1199, '1499 * 0.8 must be 1199');
-assert.strictEqual(gen3dOffline.monthly.savings, 300, 'Customer saves 300 on monthly 3d');
+assert.strictEqual(gen3dOffline.monthly.promotionalPrice, 1499);
 assert.strictEqual(gen3dOffline.quarterly.originalPrice, 4299);
-assert.strictEqual(gen3dOffline.quarterly.promotionalPrice, 3439, '4299 * 0.8 must be 3439');
-assert.strictEqual(gen3dOffline.quarterly.savings, 860, 'Customer saves 860 on quarterly 3d');
-console.log('  ✓ General Yoga 3-Day Offline: Monthly ₹1,499 -> ₹1,199 (Saves ₹300), Quarterly ₹4,299 -> ₹3,439 (Saves ₹860)');
+assert.strictEqual(gen3dOffline.quarterly.promotionalPrice, 4299);
+console.log('  ✓ General Yoga 3-Day Offline: Properly excluded (Monthly ₹1,499, Quarterly ₹4,299)');
 
-// (C) Weight Loss Offline
+// (C) Weight Loss Offline (Quarterly eligible for 4th Year 15% OFF)
 const wlOffline = calculations.find(c => c.planId === 'offline_weightloss_5d');
 assert.strictEqual(wlOffline.monthly.originalPrice, 2499);
-assert.strictEqual(wlOffline.monthly.promotionalPrice, 1999, '2499 * 0.8 must be 1999');
-assert.strictEqual(wlOffline.monthly.savings, 500, 'Customer saves 500 on monthly WL');
+assert.strictEqual(wlOffline.monthly.promotionalPrice, 2499, 'Monthly must remain un-discounted for 4th Year offer');
+assert.strictEqual(wlOffline.monthly.savings, 0);
 assert.strictEqual(wlOffline.quarterly.originalPrice, 6499);
-assert.strictEqual(wlOffline.quarterly.promotionalPrice, 5199, '6499 * 0.8 must be 5199');
-assert.strictEqual(wlOffline.quarterly.savings, 1300, 'Customer saves 1300 on quarterly WL');
-console.log('  ✓ Weight Loss Offline: Monthly ₹2,499 -> ₹1,999 (Saves ₹500), Quarterly ₹6,499 -> ₹5,199 (Saves ₹1,300)');
+assert.strictEqual(wlOffline.quarterly.promotionalPrice, 5524, '6499 * 0.85 must be 5524');
+assert.strictEqual(wlOffline.quarterly.savings, 975, 'Customer saves 975 on quarterly WL');
+console.log('  ✓ Weight Loss Offline: Monthly ₹2,499 (un-discounted), Quarterly ₹6,499 -> ₹5,524 (Saves ₹975)');
 
-// (D) Excluded Services: Drop-in Price
+// (D) Excluded Services: Drop-in Price & Online plans
 calculations.forEach(c => {
   assert.ok(c.dropInPrice === 199 || c.dropInPrice === 149, 'Drop in price must remain un-discounted');
+  if (c.mode === 'online') {
+    assert.strictEqual(c.isEligible, false, 'Online plans must be excluded from 4th Year offer');
+  }
 });
-console.log('  ✓ Drop-in sessions verified as strictly excluded from 20% promotional discount (₹199 / ₹149).');
+console.log('  ✓ Drop-in sessions (₹199 / ₹149) and online plans verified as strictly excluded from 15% offer.');
 
-// (E) Dynamic Starting Price
+// (E) Dynamic Starting Price (effective monthly of lowest eligible quarterly plan: Math.round(4674 / 3) = 1558)
 const startingPrice = getDynamicStartingPrice(annivCampaign);
-assert.strictEqual(startingPrice, 1199, 'Dynamic starting price among eligible group memberships must be ₹1,199/month');
+assert.strictEqual(startingPrice, 1558, 'Dynamic starting price must be ₹1,558/month effective');
 console.log(`  ✓ Dynamic starting price verified: ${formatINR(startingPrice)}/month`);
 
 // 4. Test Special May 2027 Logic

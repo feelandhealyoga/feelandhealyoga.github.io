@@ -134,13 +134,13 @@ export default async function handler(req, res) {
       });
     }
 
-    // Check plan eligibility
-    if (!campaign.eligiblePlans.includes(plan.id)) {
+    // Check duration eligibility if restricted
+    if (campaign.eligibleDurations && !campaign.eligibleDurations.includes(duration)) {
       const regularPrice = duration === 'quarterly' ? plan.quarterlyPrice : plan.monthlyPrice;
       return res.status(200).json({
         success: true,
         isPromoApplied: false,
-        reason: `The selected plan is not eligible for the 20% promotional discount. Regular pricing applies.`,
+        reason: `The ${campaign.discountPercent}% promotional discount applies only to ${campaign.eligibleDurations.join(', ')} memberships. Regular pricing applies.`,
         planId: plan.id,
         planName: plan.name,
         duration,
@@ -154,7 +154,27 @@ export default async function handler(req, res) {
       });
     }
 
-    // Apply exact 20% discount
+    // Check plan eligibility
+    if (!campaign.eligiblePlans.includes(plan.id)) {
+      const regularPrice = duration === 'quarterly' ? plan.quarterlyPrice : plan.monthlyPrice;
+      return res.status(200).json({
+        success: true,
+        isPromoApplied: false,
+        reason: `The selected plan is not eligible for the ${campaign.discountPercent}% promotional discount. Regular pricing applies.`,
+        planId: plan.id,
+        planName: plan.name,
+        duration,
+        originalPrice: regularPrice,
+        discountAmount: 0,
+        finalPayablePrice: regularPrice,
+        formattedOriginalPrice: formatINR(regularPrice),
+        formattedDiscountAmount: formatINR(0),
+        formattedFinalPrice: formatINR(regularPrice),
+        registrationUrl: OFFICIAL_REGISTRATION_URL,
+      });
+    }
+
+    // Apply exact campaign discount percentage
     const originalPrice = duration === 'quarterly' ? plan.quarterlyPrice : plan.monthlyPrice;
     const finalPrice = calculatePromotionalPrice(originalPrice, campaign.discountPercent);
     const savings = calculateCustomerSavings(originalPrice, finalPrice);
