@@ -10,8 +10,7 @@ const navItems = [
   { label: "About Us",    sectionId: "about" },
   { label: "Gallery",     sectionId: "gallery" },
   { label: "Schedule",    sectionId: "schedule" },
-  { label: "Society Yoga", href: "/bring-yoga-to-your-society" },
-  { label: "Franchise",    href: "/franchise-with-us" },
+  { label: "Society & Franchise", href: "/bring-yoga-to-your-society" },
 ];
 
 export const Navigation = () => {
