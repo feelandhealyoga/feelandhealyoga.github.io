@@ -987,7 +987,7 @@ const MenuSheet = ({ onClose, setTab }: { onClose:()=>void; setTab:(t:Tab)=>void
         { l:"Classes",           f:()=>{ onClose(); setTab("classes"); } },
         { l:"Gallery",           f:()=>{ onClose(); setTab("gallery"); } },
         { l:"About / Contact",   f:()=>{ onClose(); setTab("about");   } },
-        { l:"Society & Franchise", f:()=>{ onClose(); window.location.href="/bring-yoga-to-your-society"; } },
+        { l:"Sop & Fran", f:()=>{ onClose(); window.location.href="/bring-yoga-to-your-society"; } },
       ].map((it,i,arr)=>(
         <button key={it.l} onClick={it.f} style={{
           display:"block", width:"100%", padding:"14px 22px",
